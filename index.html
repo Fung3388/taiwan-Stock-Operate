@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>當沖工具箱</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--bd:#24304a;--tx:#e6edf7;--sub:#8fa0ba;--ac:#38bdf8;--up:#ef4444;--down:#22c55e;--in:#0e1627;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f6fb;--card:#fff;--bd:#d9e1ee;--tx:#0f172a;--sub:#5b6b85;--ac:#0369a1;--in:#f1f5fb}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:1.15rem;margin:4px 0 12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px}
+.tabs button{flex:1 0 auto;padding:12px 10px;white-space:nowrap;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--sub);font-weight:700;font-size:.82rem}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:.82rem;color:var(--sub);margin-bottom:4px}
+input,select{width:100%;padding:11px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font-size:1rem}
+.full{grid-column:1/-1}
+.btn{width:100%;padding:13px;border-radius:10px;border:0;background:var(--ac);color:#04121f;font-weight:800;font-size:1rem;margin-top:12px}
+.sm{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--tx);font-size:.85rem;margin-right:6px}
+.sm.danger{color:var(--up)}
+.item{padding:12px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.meta{color:var(--sub);font-size:.85rem;margin:3px 0 8px}
+.tag{font-size:.75rem;padding:2px 7px;border-radius:6px;border:1px solid var(--bd);color:var(--sub);margin-left:6px}
+.up{color:var(--up)}.down{color:var(--down)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--in);border-radius:10px;padding:10px 12px}
+.tile b{display:block;font-size:1.15rem;margin-top:2px}
+.tile span{font-size:.8rem;color:var(--sub)}
+.note{color:var(--sub);font-size:.85rem;margin:8px 0 0}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}
+.chk input{width:20px;height:20px}
+h2{font-size:.95rem;margin:0 0 10px}
+.empty{color:var(--sub);text-align:center;padding:10px 0}
+.lvrow{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--bd);font-size:.9rem;font-variant-numeric:tabular-nums}
+.lvrow.cur{font-weight:800;color:var(--ac)}.lvrow.r span:last-child{color:var(--up)}.lvrow.s span:last-child{color:var(--down)}
+.ev{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:.88rem}
+.ev time{color:var(--sub);font-variant-numeric:tabular-nums}
+.ev.up{color:var(--up)}.ev.dn{color:var(--down)}.ev.fk{color:#d97706}.ev.hi,.ev.lo{color:var(--sub)}
+.lvsum{font-size:.92rem;line-height:1.6;margin:10px 0}
+svg.lvchart{width:100%;height:auto;display:block}
+.ktabs{display:flex;gap:4px;margin-bottom:8px}
+.ktabs button{flex:1;padding:9px 0;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--sub);font-weight:700;font-size:.85rem}
+.ktabs button.on{color:var(--ac);border-color:var(--ac)}
+#calc{--input:var(--in);--text:var(--tx);--border:var(--bd);--accent:var(--ac);--up-bg:rgba(239,68,68,.14);--down-bg:rgba(34,197,94,.14)}
+#calc .wrap{width: 100%; max-width: 450px;}
+#calc header{display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;}
+#calc h1{font-size: 1.1rem; margin: 0;}
+#calc .tag{font-size: 0.75rem; color: #ca8a04; background: rgba(250,204,21,0.14); padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(250,204,21,0.35);}
+#calc .dir-row{display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;}
+#calc .dir-btn{padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--sub); font-weight: 700; font-size: 0.95rem; cursor: pointer;}
+#calc .dir-btn.long-on{background: var(--up); color: #fff; border-color: var(--up);}
+#calc .dir-btn.short-on{background: var(--down); color: #052e16; border-color: var(--down);}
+#calc .card{background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;}
+#calc .hero-label{font-size: 0.85rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between;}
+#calc .hero-input{width: 100%; padding: 14px; border-radius: 10px; border: 2px solid var(--accent);
+      background: var(--input); color: var(--text); font-size: 1.65rem; font-weight: 800; text-align: right; outline: none;}
+#calc .rr-header{display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;}
+#calc .rr-title{font-size: 0.84rem; color: var(--sub); font-weight: 600;}
+#calc .rr-badge{font-size: 1rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums;}
+#calc .rr-presets{display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px;}
+#calc .rr-btn{padding: 11px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--input);
+      color: var(--sub); font-size: 0.82rem; font-weight: 700; cursor: pointer;}
+#calc .rr-btn.active{background: rgba(56,189,248,0.18); color: var(--accent); border-color: var(--accent);}
+#calc .rr-custom-row{display: flex; align-items: center; gap: 10px;}
+#calc input[type="range"]{flex: 1; accent-color: var(--accent); cursor: pointer;}
+#calc .rr-num{width: 72px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--input); color: var(--text); font-size: 0.95rem; font-weight: 700; text-align: right; outline: none;}
+#calc .res-grid{display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;}
+#calc .box{padding: 12px; border-radius: 10px; cursor: pointer; transition: transform 0.1s;}
+#calc .box:active{transform: scale(0.97);}
+#calc .tp-box{background: var(--up-bg); border: 1px solid rgba(239,68,68,0.45);}
+#calc .sl-box{background: var(--down-bg); border: 1px solid rgba(34,197,94,0.45);}
+#calc .box-title{font-size: 0.82rem; color: var(--sub); display: flex; justify-content: space-between;}
+#calc .box-price{font-size: 1.48rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums;}
+#calc .tp-box .box-price{color: var(--up);}
+#calc .sl-box .box-price{color: var(--down);}
+#calc .box-sub{font-size: 0.82rem; color: var(--sub);}
+#calc .row{display: flex; justify-content: space-between; padding: 8px 2px; border-top: 1px solid var(--border); font-size: 0.88rem;}
+#calc .val{font-weight: 700; font-variant-numeric: tabular-nums;}
+#calc details summary{cursor: pointer; font-size: 0.84rem; color: var(--sub); font-weight: 600; user-select: none;}
+#calc .grid-2{display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;}
+#calc label{display: block; font-size: 0.82rem; color: var(--sub); margin-bottom: 4px;}
+#calc input.cfg,#calc select.cfg{width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--input); color: var(--text); font-size: 0.95rem; font-weight: 600; text-align: right; outline: none;}
+#calc select.cfg{text-align: left;}
+#calc .plan-sum{font-size: 0.88rem; font-weight: 700; color: var(--accent);}
+#calc .pgroup{font-weight: 800; font-size: 0.9rem; margin: 12px 0 2px;}
+#calc .pgroup.tp{color: var(--up);}
+#calc .pgroup.sl{color: var(--down);}
+#calc .prow{display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.88rem;}
+#calc .prow span:first-child{color: var(--sub);}
+#calc .prow .cp{color: var(--accent); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;}
+#calc .check{font-size: 0.84rem; color: var(--sub); line-height: 1.7; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);}
+#calc .warn{color: #d97706; font-size: 0.84rem; margin-top: 8px;}
+#calc .err{color: #f87171; font-size: 0.84rem; text-align: center; min-height: 18px; margin-bottom: 6px;}
+#toast{position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #334155; color: #fff; padding: 8px 18px; border-radius: 99px; font-size: 0.85rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;}
+#toast.show{opacity: 1;}
+#calc input[type="range"]{padding:0;border:0;background:transparent;width:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>當沖工具箱</h1>
+<div class="tabs">
+  <button class="on" data-t="calc">計算</button>
+  <button data-t="watch">觀察名單</button>
+  <button data-t="log">交易日誌</button>
+  <button data-t="live">盤中</button>
+  <button data-t="inv">投資</button>
+  <button data-t="stat">統計</button>
+</div>
+
+<section id="calc">
+  <header>
+    <span class="box-sub">現股當沖風報比與合庫雲端單</span>
+    <span id="taxTag" class="tag">當沖稅 0.15%</span>
+  </header>
+
+  <div class="dir-row">
+    <button id="btnLong" class="dir-btn long-on" onclick="setDir('LONG')">做多（先買後賣）</button>
+    <button id="btnShort" class="dir-btn" onclick="setDir('SHORT')">做空（先賣後買）</button>
+  </div>
+
+  <div class="card">
+    <div class="hero-label">
+      <span>▶ 輸入進場價格 (元)</span>
+      <span id="ruleSummary" style="color:var(--sub); font-weight:400;">預設停損: 1.2%</span>
+    </div>
+    <input id="entry" class="hero-input" type="text" inputmode="decimal" value="100" autofocus onfocus="this.select()" oninput="calc()" />
+  </div>
+
+  <div id="errBox" class="err"></div>
+
+  <div class="card">
+    <div class="res-grid">
+      <div class="box tp-box" onclick="copyText('tp')">
+        <div class="box-title"><span id="tpTitle">1:3 自動止盈價</span><span>點擊複製</span></div>
+        <div id="tpOut" class="box-price">-</div>
+        <div id="tpSub" class="box-sub">需跳 - 檔</div>
+      </div>
+      <div class="box sl-box" onclick="copyText('sl')">
+        <div class="box-title"><span>自動抓止損價</span><span>點擊複製</span></div>
+        <div id="slOut" class="box-price">-</div>
+        <div id="slSub" class="box-sub">停損 - 檔</div>
+      </div>
+    </div>
+    <div class="row"><span style="color:var(--sub)">建議當沖張數 / 股數</span><span id="qtyOut" class="val" style="color:#facc15">-</span></div>
+    <div class="row"><span style="color:var(--sub)">觸及止損實虧 (含稅費)</span><span id="realLossOut" class="val" style="color:var(--down)">-</span></div>
+    <div class="row"><span style="color:var(--sub)">達標止盈實賺 (含稅費)</span><span id="realGainOut" class="val" style="color:var(--up)">-</span></div>
+    <div class="row"><span style="color:var(--sub)">實際淨風報比 (對齊Tick後)</span><span id="rrOut" class="val" style="color:var(--accent)">-</span></div>
+    <div class="row"><span style="color:var(--sub)">損平價 (賺到這裡才打平費用)</span><span id="beOut" class="val">-</span></div>
+    <div id="warnBox" class="warn"></div>
+  </div>
+
+  <div class="card">
+    <div class="grid-2" style="margin-top:0">
+      <div><label>股票代號（選填）</label><input id="cwCode" class="cfg" style="text-align:left" autocapitalize="characters" oninput="autoName('cwCode','cwName')" /></div>
+      <div><label>名稱（自動帶出）</label><input id="cwName" class="cfg" style="text-align:left" oninput="delete this.dataset.auto" /></div>
+    </div>
+    <button class="btn" style="margin-top:10px" onclick="calcToWatch()">存入觀察名單（帶入進場、止損、止盈）</button>
+    <div class="box-sub" id="cwMsg" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <details open>
+      <summary>📲 合庫雲端單設定（進場＋出場）</summary>
+      <div id="planBody" style="margin-top:6px"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="rr-header">
+      <span class="rr-title">目標淨風報比（賠 1 賺 N）</span>
+      <span id="rrHeaderVal" class="rr-badge">1 : 3.0</span>
+    </div>
+    <div class="rr-presets">
+      <button class="rr-btn" data-rr="1.5" onclick="setRR(1.5)">1:1.5</button>
+      <button class="rr-btn" data-rr="2" onclick="setRR(2)">1:2</button>
+      <button class="rr-btn" data-rr="2.5" onclick="setRR(2.5)">1:2.5</button>
+      <button class="rr-btn active" data-rr="3" onclick="setRR(3)">1:3</button>
+      <button class="rr-btn" data-rr="5" onclick="setRR(5)">1:5</button>
+    </div>
+    <div class="rr-custom-row">
+      <input id="rrSlider" type="range" min="1" max="10" step="0.1" value="3" oninput="syncRRFromSlider(this.value)" />
+      <input id="rrInput" class="rr-num" type="text" inputmode="decimal" value="3" oninput="syncRRFromInput(this.value)" />
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>⚙️ 止損與費率設定（自動記憶）</summary>
+      <div class="grid-2">
+        <div>
+          <label>止損抓取方式</label>
+          <select id="slMode" class="cfg" onchange="savePrefs(); calc()">
+            <option value="PCT">固定百分比 (%)</option>
+            <option value="TICK">固定跳動檔數 (Tick)</option>
+          </select>
+        </div>
+        <div>
+          <label id="slValLabel">預設止損幅度 (%)</label>
+          <input id="slVal" class="cfg" type="text" inputmode="decimal" value="1.2" oninput="savePrefs(); calc()" />
+        </div>
+        <div>
+          <label>單筆最大虧損 (元)</label>
+          <input id="maxRisk" class="cfg" type="text" inputmode="decimal" value="5000" oninput="savePrefs(); calc()" />
+        </div>
+        <div>
+          <label>手續費折數 (折)</label>
+          <input id="discount" class="cfg" type="text" inputmode="decimal" value="2.8" oninput="savePrefs(); calc()" />
+        </div>
+        <div>
+          <label>交易單位</label>
+          <select id="unit" class="cfg" onchange="savePrefs(); calc()">
+            <option value="1000">整張 (1000 股)</option>
+            <option value="1">零股 (1 股)</option>
+          </select>
+        </div>
+        <div>
+          <label>商品類型（影響升降單位）</label>
+          <select id="kind" class="cfg" onchange="savePrefs(); calc()">
+            <option value="STOCK">股票</option>
+            <option value="ETF">ETF</option>
+          </select>
+        </div>
+        <div>
+          <label>當沖證交稅 (%)</label>
+          <input id="taxPct" class="cfg" type="text" inputmode="decimal" value="0.15" oninput="savePrefs(); calc()" />
+        </div>
+        <div>
+          <label>昨收價（選填，檢查漲跌停）</label>
+          <input id="prevClose" class="cfg" type="text" inputmode="decimal" placeholder="例如 98.5" oninput="calc()" />
+        </div>
+      </div>
+    </details>
+  </div>
+
+<div id="toast">已複製</div>
+</section>
+
+<section id="watch" hidden>
+  <div class="card">
+    <h2>盤前計畫（先寫下來再進場）</h2>
+    <div class="g">
+      <div><label>股票代號</label><input id="wCode" placeholder="例如 5490" autocapitalize="characters" oninput="autoName('wCode','wName')" /></div>
+      <div><label>名稱（自動帶出，可修改）</label><input id="wName" oninput="delete this.dataset.auto" /></div>
+      <div><label>方向</label><select id="wDir"><option value="L">做多</option><option value="S">做空</option></select></div>
+      <div><label>計畫進場價</label><input id="wEntry" inputmode="decimal" /></div>
+      <div><label>止損價</label><input id="wSl" inputmode="decimal" /></div>
+      <div><label>止盈價</label><input id="wTp" inputmode="decimal" /></div>
+      <div><label>理由（題材、量能、型態）</label><input id="wNote" /></div>
+    </div>
+    <button class="btn" onclick="addWatch()">加入觀察名單</button>
+    <p class="note">止損與止盈價可以直接用風報比計算機算出來的數字。輸入代號會自動帶出名稱，支援上市櫃股票與 ETF。</p>
+  </div>
+  <div class="card" id="watchList"></div>
+</section>
+
+<section id="log" hidden>
+  <div class="card">
+    <h2>記錄一筆交易</h2>
+    <div class="g">
+      <div><label>日期</label><input id="lDate" type="date" /></div>
+      <div><label>股票代號</label><input id="lCode" autocapitalize="characters" oninput="autoName('lCode','lName')" /></div>
+      <div><label>名稱（自動帶出，可修改）</label><input id="lName" oninput="delete this.dataset.auto" /></div>
+      <div><label>方向</label><select id="lDir"><option value="L">做多</option><option value="S">做空</option></select></div>
+      <div><label>張數（整張）</label><input id="lLots" inputmode="numeric" value="1" /></div>
+      <div><label>實際進場價</label><input id="lEntry" inputmode="decimal" /></div>
+      <div><label>實際出場價</label><input id="lExit" inputmode="decimal" /></div>
+      <div><label>原定止損價（選填，用來算 R）</label><input id="lSl" inputmode="decimal" /></div>
+      <div><label>備註（為什麼贏／輸）</label><input id="lNote" /></div>
+    </div>
+    <label class="chk"><input id="lPlan" type="checkbox" checked />這筆有照計畫執行（進場、止損、止盈）</label>
+    <button class="btn" onclick="addLog()">儲存並自動計算淨損益</button>
+    <p class="note" id="logMsg"></p>
+  </div>
+  <div class="card" id="logList"></div>
+</section>
+
+<section id="live" hidden>
+  <div class="card">
+    <h2>即時報價（自動更新）</h2>
+    <div class="g">
+      <div class="full"><label>Worker 網址</label><input id="lvWorker" placeholder="https://xxx.workers.dev" /></div>
+      <div><label>報價來源</label><select id="lvSrc"><option value="fugle">富果（建議）</option><option value="twse">證交所（備用）</option></select></div>
+      <div><label>更新間隔</label><select id="lvSec"><option value="5">5 秒</option><option value="10">10 秒</option><option value="20">20 秒</option></select></div>
+      <div class="full"><label>存取密碼（Worker 有設才需要）</label><input id="lvToken" type="password" autocomplete="off" /></div>
+    </div>
+    <button class="btn" id="lvAutoBtn" onclick="lvAuto()">開始自動更新</button>
+    <button class="sm" style="margin-top:8px" onclick="lvPoll(true)">立即更新一次</button>
+    <p class="note" id="lvAutoMsg">先在下方填股票代號。富果免費方案每分鐘限 60 次，5 秒一次盯 1 檔約用 12 次。</p>
+  </div>
+  <div class="card">
+    <h2>K 線圖（紅漲綠跌）</h2>
+    <div class="ktabs" id="lvKTabs">
+      <button class="on" data-tf="5" onclick="lvSetTf('5')">5分</button>
+      <button data-tf="15" onclick="lvSetTf('15')">15分</button>
+      <button data-tf="30" onclick="lvSetTf('30')">30分</button>
+      <button data-tf="60" onclick="lvSetTf('60')">60分</button>
+      <button data-tf="D" onclick="lvSetTf('D')">日K</button>
+    </div>
+    <div id="lvKBox"></div>
+    <p class="note">K 線一律向富果取得。藍線 MA5、橘線 MA20，虛線是最近的壓力（紅）與支撐（綠）。分K 含近幾天歷史，日K 約近 5 個月，最後一根會用即時報價更新。</p>
+  </div>
+  <div class="card">
+    <h2>關鍵價位（盤前填一次，盤中可隨時改）</h2>
+    <div class="g">
+      <div><label>股票代號</label><input id="lvCode" autocapitalize="characters" oninput="autoName('lvCode','lvName'); lvSave()" /></div>
+      <div><label>名稱（自動帶出）</label><input id="lvName" oninput="delete this.dataset.auto; lvSave()" /></div>
+      <div><label>昨收</label><input id="lvPrevC" inputmode="decimal" oninput="lvSave()" /></div>
+      <div><label>前日最高</label><input id="lvPrevH" inputmode="decimal" oninput="lvSave()" /></div>
+      <div><label>前日最低</label><input id="lvPrevL" inputmode="decimal" oninput="lvSave()" /></div>
+      <div><label>當日均價（看盤軟體上的，選填）</label><input id="lvAvg" inputmode="decimal" oninput="lvSave()" /></div>
+      <div><label>開盤價（空白 = 第一筆現價）</label><input id="lvOpen" inputmode="decimal" oninput="lvSave()" /></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>輸入現價（看盤時每更新一次就記一筆）</h2>
+    <div class="g">
+      <div><label>現價</label><input id="lvPx" inputmode="decimal" onkeydown="if (event.key === 'Enter') lvAdd()" /></div>
+      <div><label>累積成交量（張，選填）</label><input id="lvVol" inputmode="numeric" onkeydown="if (event.key === 'Enter') lvAdd()" /></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+      <button class="sm" onclick="lvNudge(-1)">−1 檔</button>
+      <button class="sm" onclick="lvNudge(1)">+1 檔</button>
+      <button class="sm" onclick="lvOrb()">鎖定開盤區間</button>
+      <button class="sm" onclick="lvUndo()">撤銷上一筆</button>
+    </div>
+    <button class="btn" onclick="lvAdd()">記錄這筆</button>
+    <p class="note" id="lvMsg">「±1 檔」會以上一筆價格為基準，直接記錄一筆。開盤後約 15 分鐘，按一次「鎖定開盤區間」。</p>
+  </div>
+  <div class="card" id="lvRead"></div>
+  <div class="card"><button class="sm danger" onclick="arm(this,'清除今日記錄',lvClear)">清除今日記錄</button></div>
+</section>
+
+<section id="inv" hidden>
+  <div class="card" id="invSum"></div>
+  <div class="card">
+    <h2>新增投資紀錄（長線／波段持股）</h2>
+    <div class="g">
+      <div><label>日期</label><input id="iDate" type="date" /></div>
+      <div><label>類型</label><select id="iType" onchange="invType()"><option value="B">買進</option><option value="S">賣出</option><option value="D">股息</option></select></div>
+      <div><label>股票代號</label><input id="iCode" autocapitalize="characters" oninput="autoName('iCode','iName')" /></div>
+      <div><label>名稱（自動帶出）</label><input id="iName" oninput="delete this.dataset.auto" /></div>
+      <div><label id="iPLabel">成交價</label><input id="iPrice" inputmode="decimal" /></div>
+      <div><label>股數（1 張 = 1000 股）</label><input id="iSh" inputmode="numeric" /></div>
+    </div>
+    <button class="btn" onclick="addTx()">儲存紀錄</button>
+    <p class="note" id="invMsg"></p>
+  </div>
+  <div class="card"><h2>目前持股</h2><div id="invHold"></div></div>
+  <div class="card"><h2>投資紀錄</h2><div id="invList"></div></div>
+</section>
+
+<section id="stat" hidden>
+  <div class="card" id="totalBody"></div>
+  <div class="card" id="statBody"></div>
+  <div class="card">
+    <h2>費率設定（計算淨損益用）</h2>
+    <div class="g">
+      <div><label>手續費折數（折）</label><input id="cDisc" inputmode="decimal" oninput="saveCfg()" /></div>
+      <div><label>當沖證交稅 (%)</label><input id="cTax" inputmode="decimal" oninput="saveCfg()" /></div>
+    </div>
+    <p class="note">已儲存的交易不會因為修改費率而變動，只影響之後新增的筆數。</p>
+    <h2 style="margin-top:16px">補充代號對照</h2>
+    <textarea id="impBox" rows="4" placeholder="每行一檔：代號 名稱&#10;例如：6770 力積電" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font-size:1rem"></textarea>
+    <button class="sm" style="margin-top:8px" onclick="importDict()">匯入</button><span class="note" id="impMsg"></span>
+    <p class="note">內建約 2,262 檔上市櫃股票與 ETF 的名稱（依你提供的代號清單）。新上市、更名或清單沒有的代號，手動輸入一次就會記住，也可以在這裡批次貼上。名稱以你自己輸入的為準。</p>
+    <h2 style="margin-top:16px">備份與搬家</h2>
+    <button class="sm" onclick="bkExport()">複製備份資料</button>
+    <textarea id="bkBox" rows="3" placeholder="貼上備份資料後按「匯入」" style="width:100%;margin-top:8px;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font-size:1rem"></textarea>
+    <button class="sm" style="margin-top:8px" onclick="bkImport()">匯入（會覆蓋現有資料）</button><span class="note" id="bkMsg"></span>
+    <button class="sm danger" style="margin-top:12px;display:block" onclick="arm(this,'清空全部資料',clearAll)">清空全部資料</button>
+  </div>
+</section>
+</div>
+
+<script>
+const KEY = "tw_journal_v1";
+let S = { watch: [], logs: [], dict: {}, tx: [], prices: {}, cfg: { disc: 2.8, tax: 0.15 } };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = v => (v >= 0 ? "+" : "-") + Math.round(Math.abs(v)).toLocaleString();
+const cls = v => (v > 0 ? "up" : v < 0 ? "down" : "");
+const dirTxt = d => (d === "L" ? "做多" : "做空");
+
+function load() {
+  try {
+    const r = localStorage.getItem(KEY);
+    if (r) { const o = JSON.parse(r); S.watch = o.watch || []; S.logs = o.logs || []; S.cfg = Object.assign(S.cfg, o.cfg || {}); S.dict = o.dict || {}; S.tx = o.tx || []; S.prices = o.prices || {}; S.live = o.live || null; }
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function arm(btn, label, fn) {
+  if (btn.dataset.armed) { fn(); return; }
+  btn.dataset.armed = "1"; btn.textContent = "再按一次確認";
+  setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 3000);
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.t));
+function showTab(t) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ["calc", "watch", "log", "live", "inv", "stat"].forEach(id => $(id).hidden = id !== t);
+  if (t === "live") lvLoad();
+  if (t === "inv") renderInv();
+  if (t === "stat") renderStat();
+}
+
+/* ---------- 代號對照 ---------- */
+const BASE = {"2330":"台積電","2303":"聯電","2454":"聯發科","3711":"日月光投控","2379":"瑞昱","3034":"聯詠","2408":"南亞科","2344":"華邦電","2337":"旺宏","3443":"創意","3661":"世芯-KY","3035":"智原","5269":"祥碩","6488":"環球晶","8046":"南電","3037":"欣興","3189":"景碩","2449":"京元電子","6239":"力成","3105":"穩懋","8299":"群聯","4919":"新唐","2388":"威盛","6770":"力積電","2338":"光罩","2329":"華泰","3016":"嘉晶","6257":"矽格","3374":"精材","6147":"頎邦","8081":"致新","2436":"偉詮電","3014":"聯陽","2401":"凌陽","3006":"晶豪科","4966":"譜瑞-KY","3529":"力旺","3264":"欣銓","6182":"合晶","3680":"家登","6196":"帆宣","5274":"信驊","8086":"宏捷科","3081":"聯亞","4979":"華星光","3363":"上詮","4968":"立積","5490":"同亨","5483":"中美晶","2382":"廣達","3231":"緯創","2356":"英業達","6669":"緯穎","2324":"仁寶","2353":"宏碁","2357":"華碩","2376":"技嘉","2377":"微星","3017":"奇鋐","3324":"雙鴻","2301":"光寶科","2308":"台達電","2327":"國巨","2360":"致茂","2345":"智邦","2395":"研華","3008":"大立光","2317":"鴻海","4938":"和碩","2474":"可成","2354":"鴻準","2368":"金像電","3044":"健鼎","2313":"華通","4958":"臻鼎-KY","6213":"聯茂","2383":"台光電","6274":"台燿","3023":"信邦","3533":"嘉澤","3665":"貿聯-KY","3653":"健策","6176":"瑞儀","2409":"友達","3481":"群創","2481":"強茂","2441":"超豐","6285":"啟碁","2412":"中華電","3045":"台灣大","4904":"遠傳","3293":"鈊象","3260":"威剛","3702":"大聯大","2347":"聯強","8069":"元太","1301":"台塑","1303":"南亞","1326":"台化","6505":"台塑化","1101":"台泥","1216":"統一","2002":"中鋼","2603":"長榮","2609":"陽明","2615":"萬海","2618":"長榮航","2610":"華航","2606":"裕民","2605":"新興","2634":"漢翔","2881":"富邦金","2882":"國泰金","2884":"玉山金","2885":"元大金","2886":"兆豐金","2891":"中信金","2892":"第一金","2880":"華南金","2883":"凱基金","2890":"永豐金","5880":"合庫金","2801":"彰銀","2812":"台中銀","5871":"中租-KY","9904":"寶成","1590":"亞德客-KY","1605":"華新","2014":"中鴻","1513":"中興電","1519":"華城","1504":"東元","1503":"士電","1560":"中砂","1802":"台玻","2105":"正新","2201":"裕隆","2207":"和泰車","9910":"豐泰","9945":"潤泰新","2542":"興富發","2504":"國產","1795":"美時","4743":"合一","6446":"藥華藥","4162":"智擎","8454":"富邦媒","6806":"森崴能源","0050":"元大台灣50","0056":"元大高股息","006208":"富邦台50","00878":"國泰永續高股息","00919":"群益台灣精選高息","00929":"復華台灣科技優息","00713":"元大台灣高息低波","00940":"元大台灣價值高息","00939":"統一台灣高息動能","00946":"群益科技高息成長","00881":"國泰台灣5G+","00891":"中信關鍵半導體","00892":"富邦台灣半導體","00900":"富邦特選高股息30","00850":"元大臺灣ESG永續","0052":"富邦科技","0051":"元大中型100","00692":"富邦公司治理","00757":"統一FANG+","00662":"富邦NASDAQ","00646":"元大S&P500","00631L":"元大台灣50正2","00632R":"元大台灣50反1","00675L":"富邦臺灣加權正2","00685L":"群益臺灣加權正2","00670L":"富邦NASDAQ正2","00680L":"元大美債20正2","00679B":"元大美債20年","00720B":"元大投資級公司債","00687B":"國泰20年美債","00725B":"國泰投資級公司債","00772B":"中信高評級公司債","00937B":"群益ESG投等債20+","00980A":"野村臺灣智慧優選","00981A":"統一台股增長","0053":"元大電子","0054":"元大台商50","0055":"元大MSCI金融","0057":"富邦摩台","0061":"元大寶滬深","006201":"元大富櫃50","006203":"元大MSCI台灣","006204":"永豐臺灣加權","006205":"富邦上証","006206":"元大上證50","006207":"FH滬深","00625K":"富邦上証+R","00633L":"富邦上証正2","00634R":"富邦上証反1","00635U":"元大S&P黃金","00636":"國泰中國A50","00636K":"國泰中國A50+U","00637L":"元大滬深300正2","00638R":"元大滬深300反1","00639":"富邦深100","00640L":"富邦日本正2","00641R":"富邦日本反1","00642U":"元大S&P石油","00643":"群益深証中小","00643K":"群益深証中小+R","00645":"富邦日本","00647L":"元大S&P500正2","00648R":"元大S&P500反1","00650L":"FH香港正2","00651R":"FH香港反1","00652":"富邦印度","00653L":"富邦印度正2","00654R":"富邦印度反1","00655L":"國泰中國A50正2","00656R":"國泰中國A50反1","00657":"國泰日經225","00657K":"國泰日經225+U","00660":"元大歐洲50","00661":"元大日經225","00663L":"國泰臺灣加權正2","00664R":"國泰臺灣加權反1","00665L":"富邦恒生國企正2","00666R":"富邦恒生國企反1","00668":"國泰美國道瓊","00668K":"國泰美國道瓊+U","00669R":"國泰美國道瓊反1","00671R":"富邦NASDAQ反1","00672L":"元大S&P原油正2","00673R":"元大S&P原油反1","00674R":"元大S&P黃金反1","00676R":"富邦臺灣加權反1","00677U":"富邦VIX","00678":"群益NBI生技","00681R":"元大美債20反1","00682U":"元大美元指數","00683L":"元大美元指數正2","00684R":"元大美元指數反1","00686R":"群益臺灣加權反1","00688L":"國泰20年美債正2","00689R":"國泰20年美債反1","00690":"兆豐藍籌30","00691R":"兆豐藍籌30反1","00693U":"街口S&P黃豆","00694B":"富邦美債1-3","00695B":"富邦美債7-10","00696B":"富邦美債20年","00697B":"元大美債7-10","00700":"富邦恒生國企","00701":"國泰股利精選30","00702":"國泰標普低波高息","00703":"台新MSCI中國","00706L":"元大S&P日圓正2","00707R":"元大S&P日圓反1","00708L":"元大S&P黃金正2","00709":"富邦歐洲","00710B":"FH彭博高收益債","00711B":"FH彭博新興債","00712":"FH富時不動產","00714":"群益道瓊美國地產","00715L":"街口布蘭特油正2","00717":"富邦美國特別股","00718B":"富邦中國政策債","00719B":"元大美債1-3","00721B":"元大中國債3-5","00722B":"群益15年IG電信債","00723B":"群益15年IG科技債","00724B":"群益10年IG金融債","00726B":"國泰5Y+新興債","00727B":"國泰1-5Y高收債","00728":"第一金工業30","00730":"富邦臺灣優質高息","00731":"FH富時高息低波","00732":"國泰RMB短期報酬","00733":"富邦臺灣中小","00734B":"台新JPM新興債","00735":"國泰臺韓科技","00736":"國泰新興市場","00737":"國泰AI+Robo","00738U":"元大道瓊白銀","00739":"元大MSCIA股","00740B":"富邦全球投等債","00741B":"富邦全球高收債","00742":"新光內需收益","00743":"國泰中國A150","00744B":"國泰中國政金債5+","00745B":"富邦中政債0-1","00746B":"富邦A級公司債","00747B":"FH中國政策債","00748B":"凱基中國債3-10","00749B":"凱基新興債10+","00750B":"凱基科技債10+","00751B":"元大AAA至A公司債","00752":"中信中國50","00753L":"中信中國50正2","00754B":"群益AAA-AA公司債","00755B":"群益15年IG公用債","00756B":"群益15年EM主權債","00758B":"FH能源債","00759B":"FH製藥債","00760B":"FH新興企業債","00761B":"國泰A級公司債","00762":"元大全球AI","00763U":"街口道瓊銅","00764B":"群益25年美債","00765B":"群益中國政金債","00766L":"台新MSCI中國正2","00768B":"FH20年美債","00770":"國泰北美科技","00771":"元大US高息特別股","00773B":"中信優先金融債","00774B":"新光中國政金綠債","00774C":"新光中政金綠債+R","00775B":"新光投等債15+","00776":"新光ICE美國權值","00777B":"凱基AAA至A公司債","00778B":"凱基金融債20+","00779B":"凱基美債25+","00780B":"國泰A級金融債","00781B":"國泰A級科技債","00782B":"國泰A級公用債","00783":"富邦中証500","00784B":"富邦中國投等債","00785B":"富邦金融投等債","00786B":"元大10年IG銀行債","00787B":"元大10年IG醫療債","00788B":"元大10年IG電能債","00789B":"FH公司債A3","00790B":"FH次順位IG金融債","00791B":"FH美元信用債1-5Y","00792B":"群益A級公司債","00793B":"群益AAA-A醫療債","00794B":"群益7+中國政金債","00795B":"中信美國公債20年","00796B":"中信中國債7-10","00798B":"國泰中企A級債7+","00799B":"國泰A級醫療債","008201":"BP上證50","00830":"國泰費城半導體","00831B":"新光美債1-3","00832B":"新光美債20+","00833B":"第一金美債20+","00834B":"第一金金融債10+","00836B":"永豐10年A公司債","00837B":"永豐15年金融債","00838B":"永豐7-10年中國債","00839B":"凱基醫療保健債","00840B":"凱基IG精選15+","00841B":"凱基AAA-AA公司債","00842B":"台新美元銀行債","00843B":"台新中國政策債","00844B":"新光15年IG金融債","00845B":"富邦新興投等債","00846B":"富邦歐洲銀行債","00847B":"中信美國市政債","00848B":"中信新興亞洲債","00849B":"中信EM主權債0-5","00851":"台新全球AI","00852L":"國泰美國道瓊正2","00853B":"統一美債10年Aa-A","00854B":"富邦全球保險債","00855B":"富邦全球能源債","00856B":"永豐1-3年美公債","00857B":"永豐20年美公債","00858":"永豐美國500大","00859B":"群益0-1年美債","00860B":"群益1-5年IG債","00861":"元大全球未來通訊","00862B":"中信投資級公司債","00863B":"中信全球電信債","00864B":"中信美國公債0-1","00865B":"國泰US短期公債","00866":"新光ShillerCAPE","00867B":"新光A-BBB電信債","00868B":"FT1-3年美公債","00869B":"FT10-25年公司債","00870B":"元大15年EM主權債","00871B":"元大中國政金債","00872B":"凱基美債1-3","00873B":"凱基新興債1-5","00874B":"凱基BBB公司債15+","00875":"國泰網路資安","01001T":"土銀富邦R1","01002T":"土銀國泰R1","01003T":"兆豐新光R1","01004T":"土銀富邦R2","01007T":"兆豐國泰R2","01009T":"王道圓滿R1","01010T":"京城樂富R1","20000":"富邦特選蘋果N","20001":"富邦存股雙十N","20002":"元富新中國N","20003":"統一漲升股利150N","20004":"兆豐電菁英30N","20006":"永昌中小300N","20007":"凱基臺灣500N","20008":"元大特股高息N","20009":"群益A50綠碳N","20010":"永昌富櫃200N","20011":"統一微波高息20N","20012":"富邦行動通訊N","20013":"元富亞洲高股息N","20014":"元大富櫃200N","20015":"統一MSCI美低波N","20016":"統一MSCI美科技N","20017":"永豐富櫃200N","02001L":"富邦蘋果正二N","1101B":"台泥乙特","1102":"亞泥","1103":"嘉泥","1104":"環泥","1108":"幸福","1109":"信大","1110":"東泥","1201":"味全","1203":"味王","1210":"大成","1213":"大飲","1215":"卜蜂","1217":"愛之味","1218":"泰山","1219":"福壽","1220":"台榮","1225":"福懋油","1227":"佳格","1229":"聯華","1231":"聯華食","1232":"大統益","1233":"天仁","1234":"黑松","1235":"興泰","1236":"宏亞","1240":"茂生農經","1256":"鮮活果汁-KY","1258":"其祥-KY","1259":"安心","1260":"富味鄉","1264":"德麥","1268":"漢來美食","1269":"乾杯","1304":"台聚","1305":"華夏","1307":"三芳","1308":"亞聚","1309":"台達化","1310":"台苯","1312":"國喬","1312A":"國喬特","1313":"聯成","1314":"中石化","1315":"達新","1316":"上曜","1319":"東陽","1321":"大洋","1323":"永裕","1324":"地球","1325":"恆大","1336":"台翰","1337":"再生-KY","1338":"廣華-KY","1339":"昭輝","1340":"勝悅-KY","1341":"富林-KY","1342":"八貫","1402":"遠東新","1409":"新纖","1410":"南染","1413":"宏洲","1414":"東和","1416":"廣豐","1417":"嘉裕","1418":"東華","1419":"新紡","1423":"利華","1432":"大魯閣","1434":"福懋","1435":"中福","1436":"華友聯","1437":"勤益控","1438":"裕豐","1439":"中和","1440":"南紡","1441":"大東","1442":"名軒","1443":"立益","1444":"力麗","1445":"大宇","1446":"宏和","1447":"力鵬","1449":"佳和","1451":"年興","1452":"宏益","1453":"大將","1454":"台富","1455":"集盛","1456":"怡華","1457":"宜進","1459":"聯發","1460":"宏遠","1463":"強盛","1464":"得力","1465":"偉全","1466":"聚隆","1467":"南緯","1468":"昶和","1470":"大統新創","1471":"首利","1472":"三洋紡","1473":"台南","1474":"弘裕","1475":"本盟","1476":"儒鴻","1477":"聚陽","1506":"正道","1507":"永大","1512":"瑞利","1514":"亞力","1515":"力山","1516":"川飛","1517":"利奇","1521":"大億","1522":"堤維西","1524":"耿鼎","1525":"江申","1526":"日馳","1527":"鑽全","1528":"恩德","1529":"樂士","1530":"亞崴","1531":"高林股","1532":"勤美","1533":"車王電","1535":"中宇","1536":"和大","1537":"廣隆","1538":"正峰新","1539":"巨庭","1540":"喬福","1541":"錩泰","1558":"伸興","1563":"巧新","1565":"精華","1568":"倉佑","1569":"濱川","1570":"力肯","1580":"新麥","1582":"信錦","1583":"程泰","1584":"精剛","1585":"鎧鉅","1586":"和勤","1587":"吉茂","1589":"永冠-KY","1591":"駿吉-KY","1592":"英瑞-KY","1593":"祺驊","1594":"日高","1595":"川寶","1597":"直得","1598":"岱宇","1599":"宏佳騰","1603":"華電","1604":"聲寶","1608":"華榮","1609":"大亞","1611":"中電","1612":"宏泰","1614":"三洋電","1615":"大山","1616":"億泰","1617":"榮星","1618":"合機","1626":"艾美特-KY","1701":"中化","1702":"南僑","1707":"葡萄王","1708":"東鹼","1709":"和益","1710":"東聯","1711":"永光","1712":"興農","1713":"國化","1714":"和桐","1717":"長興","1718":"中纖","1720":"生達","1721":"三晃","1722":"台肥","1723":"中碳","1724":"台硝","1725":"元禎","1726":"永記","1727":"中華化","1730":"花仙子","1731":"美吾華","1732":"毛寶","1733":"五鼎","1734":"杏輝","1735":"日勝化","1736":"喬山","1737":"臺鹽","1742":"台蠟","1752":"南光","1760":"寶齡富錦","1762":"中化生","1773":"勝一","1776":"展宇","1777":"生泰","1780":"立弘","1781":"合世","1783":"和康生","1784":"訊聯","1785":"光洋科","1786":"科妍","1788":"杏昌","1789":"神隆","1796":"金穎生技","1799":"易威","1805":"寶徠","1806":"冠軍","1808":"潤隆","1809":"中釉","1810":"和成","1813":"寶利徠","1815":"富喬","1817":"凱撒衛","1903":"士紙","1904":"正隆","1905":"華紙","1906":"寶隆","1907":"永豐餘","1909":"榮成","2002A":"中鋼特","2006":"東和鋼鐵","2007":"燁興","2008":"高興昌","2009":"第一銅","2010":"春源","2012":"春雨","2013":"中鋼構","2015":"豐興","2017":"官田鋼","2020":"美亞","2022":"聚亨","2023":"燁輝","2024":"志聯","2025":"千興","2027":"大成鋼","2028":"威致","2029":"盛餘","2030":"彰源","2031":"新光鋼","2032":"新鋼","2033":"佳大","2034":"允強","2035":"唐榮","2038":"海光","2049":"上銀","2059":"川湖","2061":"風青","2062":"橋椿","2063":"世鎧","2064":"晉椿","2065":"世豐","2066":"世德","2067":"嘉鋼","2069":"運錩","2070":"精湛","2071":"震南鐵","2101":"南港","2102":"泰豐","2103":"台橡","2104":"國際中橡","2106":"建大","2107":"厚生","2108":"南帝","2109":"華豐","2114":"鑫永銓","2115":"六暉-KY","2204":"中華","2206":"三陽工業","2208":"台船","2211":"長榮鋼","2221":"大甲","2227":"裕日車","2228":"劍麟","2230":"泰茂","2231":"為升","2233":"宇隆","2235":"謚源","2236":"百達-KY","2237":"華德動能","2239":"英利-KY","2241":"艾姆勒","2243":"宏旭-KY","2245":"詠勝昌","2246":"凱勝綠能","2247":"汎德永業","2248":"華勝-KY","2249":"湧盛","2302":"麗正","2305":"全友","2312":"金寶","2314":"台揚","2316":"楠梓電","2321":"東訊","2323":"中環","2328":"廣宇","2331":"精英","2332":"友訊","2340":"光磊","2342":"茂矽","2348":"海悅","2349":"錸德","2351":"順德","2352":"佳世達","2355":"敬鵬","2358":"廷鑫","2359":"所羅門","2362":"藍天","2363":"矽統","2364":"倫飛","2365":"昆盈","2367":"燿華","2369":"菱生","2371":"大同","2373":"震旦行","2374":"佳能","2375":"凱美","2380":"虹光","2385":"群光","2387":"精元","2390":"云辰","2392":"正崴","2393":"億光","2397":"友通","2399":"映泰","2402":"毅嘉","2404":"漢唐","2405":"浩鑫","2406":"國碩","2413":"環科","2414":"精技","2415":"錩新","2417":"圓剛","2419":"仲琦","2420":"新巨","2421":"建準","2423":"固緯","2424":"隴華","2425":"承啟","2426":"鼎元","2427":"三商電","2428":"興勤","2429":"銘旺科","2430":"燦坤","2431":"聯昌","2433":"互盛電","2434":"統懋","2438":"翔耀","2439":"美律","2440":"太空梭","2442":"新美齊","2443":"億麗","2444":"兆勁","2448":"晶電","2450":"神腦","2451":"創見","2453":"凌群","2455":"全新","2456":"奇力新","2457":"飛宏","2458":"義隆","2459":"敦吉","2460":"建通","2461":"光群雷","2462":"良得電","2464":"盟立","2465":"麗臺","2466":"冠西電","2467":"志聖","2468":"華經","2471":"資通","2472":"立隆電","2476":"鉅祥","2477":"美隆電","2478":"大毅","2480":"敦陽科","2482":"連宇","2483":"百容","2484":"希華","2485":"兆赫","2486":"一詮","2488":"漢平","2489":"瑞軒","2491":"吉祥全","2492":"華新科","2493":"揚博","2495":"普安","2496":"卓越","2497":"怡利電","2498":"宏達電","2501":"國建","2505":"國揚","2506":"太設","2509":"全坤建","2511":"太子","2514":"龍邦","2515":"中工","2516":"新建","2520":"冠德","2524":"京城","2527":"宏璟","2528":"皇普","2530":"華建","2534":"宏盛","2535":"達欣工","2536":"宏普","2537":"聯上發","2538":"基泰","2539":"櫻花建","2540":"愛山林","2543":"皇昌","2545":"皇翔","2546":"根基","2547":"日勝生","2548":"華固","2596":"綠意","2597":"潤弘","2599":"樂揚","2601":"益航","2607":"榮運","2608":"嘉里大榮","2611":"志信","2612":"中航","2613":"中櫃","2614":"東森","2616":"山隆","2617":"台航","2630":"亞航","2633":"台灣高鐵","2636":"台驊投控","2637":"慧洋-KY","2640":"大車隊","2641":"正德","2642":"宅配通","2643":"捷迅","2701":"萬企","2702":"華園","2704":"國賓","2705":"六福","2706":"第一店","2707":"晶華","2712":"遠雄來","2718":"晶悅","2719":"燦星旅","2721":"楷捷-KY","2722":"夏都","2723":"美食-KY","2724":"富驛-KY","2726":"雅茗-KY","2727":"王品","2729":"瓦城","2730":"美麗信","2731":"雄獅","2732":"六角","2733":"維格","2734":"易飛網","2736":"高野","2739":"寒舍","2740":"天蔥","2741":"老四川","2743":"山富","2745":"五福","2748":"雲品","2750":"桃禧","2752":"豆府","2754":"亞洲藏壽司","2755":"揚秦","2809":"京城銀","2816":"旺旺保","2820":"華票","2823":"中壽","2832":"台產","2834":"臺企銀","2836":"高雄銀","2838":"聯邦銀","2838A":"聯邦銀甲特","2841":"台開","2845":"遠東銀","2849":"安泰銀","2850":"新產","2851":"中再保","2852":"第一保","2855":"統一證","2867":"三商壽","2881A":"富邦特","2881B":"富邦金乙特","2882A":"國泰特","2882B":"國泰金乙特","2887":"台新金","2887E":"台新戊特","2887F":"台新戊特二","2888":"新光金","2888A":"新光金甲特","2889":"國票金","2891B":"中信金乙特","2891C":"中信金丙特","2897":"王道銀行","2897A":"王道銀甲特","2901":"欣欣","2903":"遠百","2904":"匯僑","2905":"三商","2906":"高林","2908":"特力","2910":"統領","2911":"麗嬰房","2912":"統一超","2913":"農林","2915":"潤泰全","2916":"滿心","2923":"鼎固-KY","2924":"東凌-KY","2926":"誠品生活","2928":"紅馬-KY","2929":"淘帝-KY","2936":"客思達-KY","2937":"集雅社","2938":"床的世界","2939":"凱羿-KY","2942":"京站","2945":"三商家購","3002":"歐格","3003":"健和興","3004":"豐達科","3005":"神基","3010":"華立","3011":"今皓","3013":"晟銘電","3015":"全漢","3018":"同開","3019":"亞光","3021":"鴻名","3022":"威強電","3024":"憶聲","3025":"星通","3026":"禾伸堂","3027":"盛達","3028":"增你強","3029":"零壹","3030":"德律","3031":"佰鴻","3032":"偉訓","3033":"威健","3036":"文曄","3038":"全台","3040":"遠見","3041":"揚智","3042":"晶技","3043":"科風","3046":"建碁","3047":"訊舟","3048":"益登","3049":"和鑫","3050":"鈺德","3051":"力特","3052":"夆典","3054":"立萬利","3055":"蔚華科","3056":"總太","3057":"喬鼎","3058":"立德","3059":"華晶科","3060":"銘異","3062":"建漢","3064":"泰偉","3066":"李洲","3067":"全域","3071":"協禧","3073":"凱柏實業","3078":"僑威","3083":"網龍","3086":"華義","3088":"艾訊","3089":"元炬","3090":"日電貿","3092":"鴻碩","3093":"港建","3094":"聯傑","3095":"及成","3097":"拍檔","3114":"好德","3115":"寶島極","3117":"年程","3118":"進階","3122":"笙泉","3128":"昇銳","3130":"一零四","3131":"弘塑","3138":"耀登","3141":"晶宏","3144":"新揚科","3147":"大綜","3149":"正達","3150":"鈺寶","3152":"璟德","3158":"嘉實","3162":"精確","3163":"波若威","3164":"景岳","3167":"大量","3168":"眾福科","3169":"亞信","3171":"新洲","3176":"基亞","3178":"公準","3184":"微邦","3188":"鑫龍騰","3191":"和進","3202":"樺晟","3205":"佰研","3206":"志豐","3207":"耀勝","3209":"全科","3211":"順達","3213":"茂訊","3217":"優群","3218":"大學光","3221":"台嘉碩","3224":"三顧","3226":"至寶電","3227":"原相","3228":"金麗科","3229":"晟鈦","3230":"錦明","3232":"昱捷","3234":"光環","3236":"千如","3252":"海灣","3257":"虹冠電","3259":"鑫創","3265":"台星科","3266":"昇陽","3268":"海德威","3272":"東碩","3276":"宇環","3284":"太普高","3285":"微端","3287":"廣寰科","3288":"點晶","3289":"宜特","3290":"東浦","3294":"英濟","3296":"勝德","3297":"杭特","3303":"岱稜","3305":"昇貿","3306":"鼎天","3308":"聯德","3310":"佳穎","3311":"閎暉","3312":"弘憶股","3313":"斐成","3317":"尼克森","3321":"同泰","3322":"建舜電","3323":"加百裕","3325":"旭品","3332":"幸康","3338":"泰碩","3339":"泰谷","3346":"麗清","3349":"寶德","3354":"律勝","3356":"奇偶","3357":"臺慶科","3360":"尚立","3362":"先進光","3372":"典範","3373":"熱映","3376":"新日興","3377":"健格","3379":"彬台","3380":"明泰","3383":"新世紀","3388":"崇越電","3390":"旭軟","3391":"佳得","3402":"漢科","3406":"玉晶光","3413":"京鼎","3416":"融程電","3419":"譁裕","3426":"台興","3429":"彥陽","3430":"奇鈦科","3432":"台端","3434":"哲固","3437":"榮創","3438":"類比科","3441":"聯一光","3444":"利機","3450":"聯鈞","3454":"晶睿","3455":"由田","3465":"進泰電子","3466":"致振","3479":"安勤","3483":"力致","3484":"崧騰","3485":"敘豐","3489":"森寶","3490":"單井","3491":"昇達科","3492":"長盛","3494":"誠研","3498":"陽程","3499":"環天科","3501":"維熹","3504":"揚明光","3508":"位速","3511":"矽瑪","3512":"皇龍","3515":"華擎","3516":"亞帝歐","3518":"柏騰","3520":"振維","3521":"鴻翊","3522":"御頂","3523":"迎輝","3526":"凡甲","3527":"聚積","3528":"安馳","3530":"晶相光","3531":"先益","3532":"台勝科","3535":"晶彩科","3536":"誠創","3537":"堡達","3540":"曜越","3541":"西柏","3543":"州巧","3545":"敦泰","3546":"宇峻","3548":"兆利","3550":"聯穎","3551":"世禾","3552":"同致","3555":"重鵬","3556":"禾瑞亞","3557":"嘉威","3558":"神準","3563":"牧德","3564":"其陽","3567":"逸昌","3570":"大塚","3576":"聯合再生","3577":"泓格","3580":"友威科","3581":"博磊","3583":"辛耘","3585":"聯致","3587":"閎康","3588":"通嘉","3591":"艾笛森","3592":"瑞鼎","3593":"力銘","3594":"磐儀","3595":"山太士","3596":"智易","3597":"映興","3603":"建祥國際","3605":"宏致","3607":"谷崧","3609":"東林","3611":"鼎翰","3615":"安可","3617":"碩天","3622":"洋華","3623":"富晶通","3624":"光頡","3625":"西勝","3627":"華信科","3628":"盈正","3629":"地心引力","3630":"新鉅科","3631":"晟楠","3632":"研勤","3633":"云光","3642":"駿熠電","3645":"達邁","3646":"艾恩特","3652":"精聯","3659":"百辰","3663":"鑫科","3664":"安瑞-KY","3666":"光耀","3669":"圓展","3672":"康聯訊","3673":"TPK-KY","3674":"康訊","3675":"德微","3678":"聯享","3679":"新至陞","3682":"亞太電","3684":"榮昌","3685":"元創精密","3686":"達能","3687":"歐買尬","3688":"華立捷","3689":"湧德","3691":"碩禾","3693":"營邦","3694":"海華","3698":"隆達","3701":"大眾控","3702A":"大聯大甲特","3703":"欣陸","3704":"合勤控","3705":"永信","3706":"神達","3707":"漢磊","3708":"上緯投控","3709":"鑫聯大投控","3710":"連展投控","3712":"永崴投控","3713":"新晶投控","4102":"永日","4104":"佳醫","4105":"東洋","4106":"雃博","4107":"邦特","4108":"懷特","4109":"加捷生醫","4111":"濟生","4113":"聯上","4114":"健喬","4116":"明基醫","4117":"普生","4119":"旭富","4120":"友華","4121":"優盛","4123":"晟德","4126":"太醫","4127":"天良","4128":"中天","4129":"聯合","4129A":"聯合甲特","4130":"健亞","4131":"晶宇","4132":"國鼎","4133":"亞諾法","4136":"太和-KY","4137":"麗豐-KY","4138":"曜亞","4139":"馬光-KY","4141":"龍燈-KY","4142":"國光生","4144":"康聯-KY","4147":"中裕","4148":"全宇生技-KY","4150":"優你康","4151":"明躍","4152":"台微體","4153":"鈺緯","4154":"康樂-KY","4155":"訊映","4157":"太景*-KY","4160":"創源","4161":"聿新科","4163":"鐿鈦","4164":"承業醫","4166":"友霖","4167":"展旺","4168":"醣聯","4169":"泰宗","4170":"鑫品","4171":"瑞基","4172":"因華","4173":"久裕","4174":"浩鼎","4175":"杏一","4183":"福永生技","4186":"尖端醫","4188":"安克","4190":"佐登-KY","4191":"法德藥","4192":"杏國","4194":"禾生技","4195":"基米","4197":"暐世","4198":"環瑞醫","4205":"中華食","4207":"環泰","4303":"信立","4304":"勝昱","4305":"世坤","4306":"炎洲","4401":"東隆興","4402":"福大","4406":"新昕纖","4413":"飛寶企業","4414":"如興","4416":"三圓","4417":"金洲","4419":"元勝","4420":"光明","4426":"利勤","4429":"聚紡","4430":"耀億","4431":"敏成","4432":"銘旺實","4433":"興采","4438":"廣越","4439":"冠星-KY","4440":"宜新實業","4502":"健信","4503":"金雨","4506":"崇友","4510":"高鋒","4513":"福裕","4523":"永彰","4526":"東台","4527":"方土霖","4528":"江興鍛","4529":"淳紳","4530":"宏易","4532":"瑞智","4533":"協易機","4534":"慶騰","4535":"至興","4536":"拓凱","4537":"旭東","4538":"大詠城","4540":"全球傳動","4541":"晟田","4542":"科嶠","4543":"萬在","4544":"春日","4545":"銘鈺","4546":"長亨","4549":"桓達","4550":"長佳","4551":"智伸科","4552":"力達-KY","4553":"盛復","4554":"橙的","4555":"氣立","4556":"旭然","4557":"永新-KY","4558":"寶緯","4559":"久裕興","4560":"強信-KY","4561":"健椿","4562":"穎漢","4563":"百德","4564":"元翎","4565":"宏偉","4566":"時碩工業","4568":"科際精密","4570":"傑生","4571":"鈞興-KY","4572":"駐龍","4573":"高明鐵","4575":"銓寶","4576":"大銀微系統","4578":"總格精密","4580":"捷流閥業","4581":"光隆精密-KY","4582":"聚恆","4609":"唐鋒","4702":"中美實","4706":"大恭","4707":"磐亞","4711":"永純","4712":"南璋","4714":"永捷","4716":"大立","4720":"德淵","4721":"美琪瑪","4722":"國精化","4725":"信昌化","4726":"永昕","4728":"雙美","4729":"熒茂","4730":"通用","4732":"彥臣","4735":"豪展","4736":"泰博","4737":"華廣","4738":"尚化","4739":"康普","4741":"泓瀚","4744":"皇將","4745":"合富-KY","4746":"台耀","4747":"強生","4754":"國碳科","4755":"三福化","4760":"勤凱","4763":"材料-KY","4764":"雙鍵","4765":"磐采","4766":"南寶","4767":"誠泰科技","4768":"晶呈科技","4803":"VHQ-KY","4804":"大略-KY","4806":"昇華","4807":"日成-KY","4903":"聯光通","4905":"台聯電","4906":"正文","4907":"富宇","4908":"前鼎","4909":"新復興","4911":"德英","4912":"聯德控股-KY","4915":"致伸","4916":"事欣科","4923":"力士","4924":"欣厚-KY","4925":"智微","4927":"泰鼎-KY","4930":"燦星網","4931":"新盛力","4933":"友輝","4934":"太極","4935":"茂林-KY","4939":"亞電","4942":"嘉彰","4943":"康控-KY","4944":"兆遠","4945":"陞達科技","4946":"辣椒","4950":"牧東","4951":"精拓科","4952":"凌通","4953":"緯軟","4956":"光鋐","4960":"誠美材","4961":"天鈺","4967":"十銓","4971":"IET-KY","4972":"湯石照明","4973":"廣穎","4974":"亞泰","4976":"佳凌","4977":"眾達-KY","4980":"佐臻","4987":"科誠","4989":"榮科","4991":"環宇-KY","4994":"傳奇","4995":"晶達","4999":"鑫禾","5007":"三星","5009":"榮剛","5011":"久陽","5013":"強新","5014":"建錩","5015":"華祺","5016":"松和","5102":"富強","5201":"凱衛","5202":"力新","5203":"訊連","5205":"中茂","5206":"坤悅","5209":"新鼎","5210":"寶碩","5211":"蒙恬","5212":"凌網","5213":"亞昕","5215":"科嘉-KY","5216":"優燈","5220":"萬達光電","5222":"全訊","5223":"安力-KY","5225":"東科-KY","5227":"立凱-KY","5228":"鈺鎧","5230":"雷笛克光學","5233":"有量","5234":"達興材料","5240":"建騰","5243":"乙盛-KY","5244":"弘凱","5245":"智晶","5248":"景傳","5251":"天鉞電","5254":"欣訊科技","5258":"虹堡","5262":"立達","5263":"智崴","5264":"鎧勝-KY","5267":"龍翩","5271":"紘通","5272":"笙科","5276":"達輝-KY","5277":"葳天","5278":"尚凡","5281":"大峽谷-KY","5283":"禾聯碩","5284":"jpp-KY","5285":"界霖","5287":"數字","5288":"豐祥-KY","5289":"宜鼎","5291":"邑昇","5292":"華懋","5297":"廣化","5299":"杰力","5301":"寶得利","5302":"太欣","5304":"鼎創達","5305":"敦南","5306":"桂盟","5309":"系統電","5310":"天剛","5312":"寶島科","5314":"世紀","5315":"光聯","5321":"友銓","5324":"士開","5328":"華容","5340":"建榮","5344":"立衛","5345":"天揚","5347":"世界","5348":"系通","5349":"先豐","5351":"鈺創","5353":"台林","5355":"佳總","5356":"協益","5364":"力麗店","5371":"中光電","5381":"合正","5383":"金利","5386":"青雲","5388":"中磊","5392":"應華","5398":"慕康生醫","5403":"中菲","5410":"國眾","5425":"台半","5426":"振發","5432":"達威","5434":"崇越","5438":"東友","5439":"高技","5443":"均豪","5450":"寶聯通","5452":"佶優","5455":"昇益","5457":"宣德","5460":"同協","5464":"霖宏","5465":"富驊","5468":"凱鈺","5469":"瀚宇博","5471":"松翰","5474":"聰泰","5475":"德宏","5478":"智冠","5481":"新華","5484":"慧友","5487":"通泰","5488":"松普","5489":"彩富","5493":"三聯","5498":"凱崴","5508":"永信建","5511":"德昌","5512":"力麒","5514":"三豐","5515":"建國","5516":"雙喜","5519":"隆大","5520":"力泰","5521":"工信","5522":"遠雄","5523":"豐謙","5525":"順天","5529":"志嘉","5530":"龍巖","5531":"鄉林","5533":"皇鼎","5534":"長虹","5536":"聖暉","5538":"東明-KY","5543":"崇佑-KY","5546":"永固-KY","5547":"久舜","5601":"台聯櫃","5603":"陸海","5604":"中連貨","5607":"遠雄港","5608":"四維航","5609":"中菲行","5701":"劍湖山","5703":"亞都","5704":"老爺知","5706":"鳳凰","5820":"日盛金","5859":"遠壽","5863":"瑞興銀","5864":"致和證","5876":"上海商銀","5878":"台名","5902":"德記","5903":"全家","5904":"寶雅","5905":"南仁湖","5906":"台南-KY","5907":"大洋-KY","6005":"群益證","6015":"宏遠證","6016":"康和證","6020":"大展證","6021":"大慶證","6023":"元大期","6024":"群益期","6026":"福邦證","6027":"德信","6028":"公勝保經","6101":"寬魚國際","6103":"合邦","6104":"創惟","6108":"競國","6109":"亞元","6111":"大宇資","6112":"聚碩","6113":"亞矽","6114":"久威","6115":"鎰勝","6116":"彩晶","6117":"迎廣","6118":"建達","6120":"達運","6121":"新普","6122":"擎邦","6123":"上奇","6124":"業強","6125":"廣運","6126":"信音","6127":"九豪","6128":"上福","6129":"普誠","6130":"星寶國際","6131":"鈞泰","6133":"金橋","6134":"萬旭","6136":"富爾特","6138":"茂達","6139":"亞翔","6140":"訊達","6141":"柏承","6142":"友勁","6143":"振曜","6144":"得利影","6146":"耕興","6148":"驊宏資","6150":"撼訊","6151":"晉倫","6152":"百一","6153":"嘉聯益","6154":"順發","6155":"鈞寶","6156":"松上","6158":"禾昌","6160":"欣技","6161":"捷波","6163":"華電網","6164":"華興","6165":"捷泰","6166":"凌華","6167":"久正","6168":"宏齊","6169":"昱泉","6170":"統振","6171":"亞銳士","6172":"互億","6173":"信昌電","6174":"安碁","6175":"立敦","6177":"達麗","6179":"亞通","6180":"橘子","6183":"關貿","6184":"大豐電","6185":"幃翔","6186":"新潤","6187":"萬潤","6188":"廣明","6189":"豐藝","6190":"萬泰科","6191":"精成科","6192":"巨路","6194":"育富","6195":"詩肯","6197":"佳必琪","6198":"凌泰","6199":"天品","6201":"亞弘電","6202":"盛群","6203":"海韻電","6204":"艾華","6205":"詮欣","6206":"飛捷","6207":"雷科","6208":"日揚","6209":"今國光","6210":"慶生","6212":"理銘","6214":"精誠","6215":"和椿","6216":"居易","6217":"中探針","6218":"豪勉","6219":"富旺","6220":"岳豐","6221":"晉泰","6222":"上揚","6223":"旺矽","6224":"聚鼎","6225":"天瀚","6226":"光鼎","6227":"茂綸","6228":"全譜","6229":"研通","6230":"超眾","6231":"系微","6233":"旺玖","6234":"高僑","6235":"華孚","6236":"康呈","6237":"驊訊","6240":"松崗","6241":"易通展","6242":"立康","6243":"迅杰","6244":"茂迪","6245":"立端","6246":"臺龍","6247":"淇譽電","6248":"沛波","6251":"定穎","6259":"百徽","6261":"久元","6263":"普萊德","6264":"富裔","6265":"方土昶","6266":"泰詠","6269":"台郡","6270":"倍微","6271":"同欣電","6272":"驊陞","6275":"元山","6276":"安鈦克","6277":"宏正","6278":"台表科","6279":"胡連","6281":"全國電","6282":"康舒","6283":"淳安","6284":"佳邦","6287":"元隆","6288":"聯嘉","6289":"華上","6290":"良維","6291":"沛亨","6292":"迅德","6294":"智基","6403":"群登","6404":"通訊-KY","6405":"悅城","6407":"相互","6409":"旭隼","6411":"晶焱","6412":"群電","6414":"樺漢","6415":"矽力-KY","6416":"瑞祺電通","6417":"韋僑","6418":"詠昇","6419":"京晨科","6423":"億而得","6425":"易發","6426":"統新","6428":"淘米","6431":"光麗-KY","6432":"今展科","6434":"達輝光電","6435":"大中","6438":"迅得","6441":"廣錠","6442":"光聖","6443":"元晶","6445":"經絡醫","6449":"鈺邦","6451":"訊芯-KY","6452":"康友-KY","6456":"GIS-KY","6457":"紘康","6461":"益得","6462":"神盾","6464":"台數科","6465":"威潤","6468":"棒辣椒","6469":"大樹","6470":"宇智","6472":"保瑞","6473":"好玩家*","6474":"華豫寧","6475":"岱煒","6477":"安集","6482":"弘煜科","6485":"點序","6486":"互動","6491":"晶碩","6492":"生華科","6493":"雷虎生","6494":"九齊","6495":"納諾*-KY","6496":"科懋","6497":"亞獅康-KY","6498":"久禾光","6499":"益安","6504":"南六","6506":"雙邦","6508":"惠光","6509":"聚和","6510":"精測","6512":"啟發電","6514":"芮特-KY","6515":"穎崴","6516":"勤崴國際","6518":"康科特","6523":"達爾膚","6525":"捷敏-KY","6527":"明達醫","6529":"研鼎","6530":"創威","6531":"愛普","6532":"瑞耘","6533":"晶心科","6534":"正瀚","6535":"順藥","6536":"碩豐","6538":"倉和","6539":"翔宇","6541":"泰福-KY","6542":"隆中","6543":"普惠醫工","6545":"擎力","6547":"高端疫苗","6548":"長科*","6549":"景凱","6550":"北極星藥業-KY","6552":"易華電","6555":"榮炭","6556":"勝品","6558":"興能高","6559":"研晶","6560":"欣普羅","6561":"是方","6564":"安特羅","6565":"物聯","6566":"創益","6568":"宏觀","6569":"醫揚","6570":"維田","6572":"博錸","6573":"虹揚-KY","6574":"霈方","6575":"心悅","6576":"逸達","6577":"勁豐","6578":"達邦蛋白","6579":"研揚","6580":"台睿","6581":"鋼聯","6582":"申豐","6583":"友松","6584":"南俊國際","6585":"鼎基","6586":"醣基","6588":"東典光電","6589":"台康生技","6590":"普鴻","6591":"動力-KY","6592":"和潤企業","6593":"台灣銘板","6594":"展匯科","6595":"光禹國際","6596":"寬宏藝術","6597":"立誠","6598":"ABC-KY","6599":"普達系統","6603":"富強鑫","6605":"帝寶","6606":"建德工業","6609":"瀧澤科","6610":"安成生技","6611":"方舟","6612":"奈米醫材","6613":"朋億","6615":"慧智","6616":"特昇-KY","6617":"共信-KY","6618":"永虹先進","6620":"漢達","6621":"華宇藥","6622":"百聿數碼","6624":"萬年清","6625":"必應","6626":"唯數","6629":"泰金-KY","6633":"萊鎂醫","6634":"欣耀","6637":"醫影","6638":"沅聖","6639":"源大環能","6640":"均華","6641":"基士德-KY","6642":"富致","6643":"M31","6645":"金萬林","6648":"斯其大","6649":"台生材","6650":"帝圖","6651":"全宇昕","6652":"雅祥生醫","6654":"天正國際","6655":"科定","6657":"華安","6661":"威健生技","6662":"樂斯科","6664":"群翊","6665":"康聯生醫","6666":"羅麗芬-KY","6667":"信紘科","6668":"中揚光","6670":"復盛應用","6671":"三能-KY","6672":"騰輝電子-KY","6673":"和詮","6674":"鋐寶科技","6677":"瑩碩生技","6679":"鈺太","6680":"鑫創電子","6682":"碩鑽材料","6683":"雍智科技","6684":"安格","6688":"海樂影業","6689":"伊雲谷","6690":"安碁資訊","6691":"洋基工程","6692":"進能服","6693":"廣閎科","6695":"芯鼎","6696":"仁新","6697":"東捷資訊","6698":"旭暉應材","6699":"奇邑","6703":"軒郁","6705":"振躍精密","6706":"惠特","6708":"天擎","6709":"昱厚生技","6712":"長聖","6713":"博謙生技","6715":"嘉基","6716":"應廣","6717":"智慧光","6720":"久昌","6721":"信實保全","6723":"傑智環境","6724":"創王","6727":"亞泰金屬","6728":"上洋","6729":"機光科技","6730":"常廣","6731":"啟坤","6732":"昇佳電子","6733":"博晟生醫","6734":"安盛生","6735":"美達科技","6736":"碩辣椒","6737":"秀育","6738":"鼎恒","6740":"松果購物","6743":"安普新","6744":"豐技生技","6747":"亨泰光","6750":"泰創工程","6751":"智聯服務","6752":"叡揚資訊","6754":"匯僑設計","6755":"連鋐科技","6756":"威鋒電子","6757":"台灣虎航","6758":"冠亞","6761":"穩得","6762":"達亞","6763":"綠界科技","6764":"亞洲教育","6767":"台微醫","6771":"平和環保","6775":"穎台科技","6776":"展碁國際","6803":"崑鼎","7402":"邑錡","7419":"達勝","7443":"凡事康","7507":"環拓科技","7516":"清淨海","7551":"知識科技","7556":"意德士","8011":"台通","8016":"矽創","8021":"尖點","8024":"佑華","8027":"鈦昇","8028":"昇陽半導體","8032":"光菱","8033":"雷虎","8034":"榮群","8038":"長園科","8039":"台虹","8040":"九暘","8042":"金山電","8043":"蜜望實","8044":"網家","8045":"達運光電","8047":"星雲","8048":"德勝","8049":"晶采","8050":"廣積","8054":"安國","8059":"凱碩","8064":"東捷","8066":"來思達","8067":"志旭","8068":"全達","8070":"長華","8071":"能率網通","8072":"陞泰","8074":"鉅橡","8076":"伍豐","8077":"洛碁","8080":"永利聯合","8083":"瑞穎","8084":"巨虹","8085":"福華","8087":"華鎂鑫","8088":"品安","8089":"康全電訊","8091":"翔名","8092":"建暐","8093":"保銳","8096":"擎亞","8097":"常珵","8099":"大世科","8101":"華冠","8103":"瀚荃","8104":"錸寶","8105":"凌巨","8107":"大億金茂","8109":"博大","8110":"華東","8111":"立碁","8112":"至上","8114":"振樺電","8115":"帝聞","8119":"公信","8121":"越峰","8131":"福懋科","8147":"正淩","8150":"南茂","8155":"博智","8163":"達方","8171":"天宇","8176":"智捷","8179":"旭德","8182":"加高","8183":"精星","8201":"無敵","8210":"勤誠","8213":"志超","8215":"明基材","8222":"寶一","8234":"新漢","8240":"華宏","8249":"菱光","8255":"朋程","8261":"富鼎","8271":"宇瞻","8277":"商丞","8279":"生展","8281":"歐普羅","8284":"三竹","8289":"泰藝","8291":"尚茂","8298":"威睿","8329":"台視","8341":"日友","8342":"益張","8349":"恒耀","8349A":"恒耀甲特","8354":"冠好","8358":"金居","8359":"錢櫃","8367":"建新國際","8374":"羅昇","8383":"千附","8390":"金益鼎","8401":"白紗科","8403":"盛弘","8404":"百和興業-KY","8406":"金可-KY","8409":"商之器","8410":"森田","8411":"福貞-KY","8415":"大國鋼","8416":"實威","8418":"捷必勝-KY","8420":"明揚","8421":"旭源","8422":"可寧衛","8423":"保綠-KY","8424":"惠普","8426":"紅木-KY","8427":"基勝-KY","8429":"金麗-KY","8431":"匯鑽科","8432":"東生華","8433":"弘帆","8435":"鉅邁","8436":"大江","8437":"大地-KY","8438":"昶昕","8440":"綠電","8442":"威宏-KY","8443":"阿瘦","8444":"綠河-KY","8446":"華研","8450":"霹靂","8455":"大拓-KY","8458":"影一","8462":"柏文","8463":"潤泰材","8464":"億豐","8465":"德河","8466":"美吉吉-KY","8467":"波力-KY","8472":"夠麻吉","8473":"山林水","8476":"台境","8477":"創業家","8478":"東哥遊艇","8480":"泰昇-KY","8481":"政伸","8482":"商億-KY","8487":"愛爾達","8488":"吉源-KY","8489":"三貝德","8490":"利得","8491":"真好玩","8492":"兔將","8495":"經緯航","8497":"格威傳媒","8499":"鼎炫-KY","8905":"裕國","8906":"花王","8908":"欣雄","8916":"光隆","8916A":"光隆甲特","8917":"欣泰","8921":"沈氏","8923":"時報","8924":"大田","8926":"台汽電","8927":"北基","8928":"鉅明","8929":"富堡","8930":"青鋼","8931":"大汽電","8932":"宏大","8933":"愛地雅","8934":"衡平","8935":"邦泰","8936":"國統","8937":"合騏","8938":"明安","8940":"新天地","8941":"關中","8942":"森鉅","8996":"高力","9103":"美德醫療-DR","910322":"康師傅-DR","9105":"泰金寶-DR","910861":"神州-DR","9110":"越南控-DR","911608":"明輝-DR","911616":"杜康-DR","911622":"泰聚亨-DR","911868":"同方友友-DR","912000":"晨訊科-DR","912398":"友佳-DR","9136":"巨騰-DR","9188":"精熙-DR","9802":"鈺齊-KY","9902":"台火","9905":"大華","9906":"欣巴巴","9907":"統一實","9908":"大台北","9911":"櫻花","9912":"偉聯","9914":"美利達","9917":"中保科","9918":"欣天然","9919":"康那香","9921":"巨大","9924":"福興","9925":"新保","9926":"新海","9927":"泰銘","9928":"中視","9929":"秋雨","9930":"中聯資源","9931":"欣高","9933":"中鼎","9934":"成霖","9935":"慶豐富","9937":"全國","9938":"百和","9939":"宏全","9940":"信義","9941":"裕融","9941A":"裕融甲特","9942":"茂順","9943":"好樂迪","9944":"新麗","9946":"三發地產","9949":"琉園","9950":"萬國通","9951":"皇田","9955":"佳龍","9957":"燁聯","9958":"世紀鋼","9960":"邁達康","9962":"有益","3714":"富采","00893":"國泰智能電動車","00930":"永豐ESG低碳高息"};
+const normCode = v => v.trim().toUpperCase();
+const nameOf = c => (S.dict && S.dict[c]) || BASE[c] || "";
+function autoName(codeId, nameId) {
+  const nm = $(nameId), n = nameOf(normCode($(codeId).value));
+  if (n) { nm.value = n; nm.dataset.auto = "1"; }
+  else if (nm.dataset.auto) { nm.value = ""; delete nm.dataset.auto; }
+}
+function learn(code, name) { if (code && name && nameOf(code) !== name) { S.dict[code] = name; save(); } }
+function importDict() {
+  let n = 0;
+  $("impBox").value.split("\n").forEach(line => {
+    const m = line.trim().match(/^([0-9A-Za-z]{4,6})[\s,，]+(.+)$/);
+    if (m) { S.dict[m[1].toUpperCase()] = m[2].trim(); n++; }
+  });
+  save();
+  $("impMsg").textContent = n ? "已匯入 " + n + " 筆" : "沒有讀到「代號 名稱」格式的行";
+  if (n) $("impBox").value = "";
+}
+
+/* ---------- 觀察名單 ---------- */
+function addWatch() {
+  const code = normCode($("wCode").value), name = $("wName").value.trim(), entry = parseFloat($("wEntry").value);
+  if (!code || !(entry > 0)) return;
+  learn(code, name);
+  S.watch.unshift({ id: Date.now(), code, name, dir: $("wDir").value, entry, sl: parseFloat($("wSl").value) || 0, tp: parseFloat($("wTp").value) || 0, note: $("wNote").value.trim() });
+  ["wCode", "wName", "wEntry", "wSl", "wTp", "wNote"].forEach(id => $(id).value = "");
+  save(); renderWatch();
+}
+function renderWatch() {
+  const el = $("watchList");
+  if (!S.watch.length) { el.innerHTML = '<div class="empty">還沒有觀察標的</div>'; return; }
+  el.innerHTML = S.watch.map(w => {
+    const rr = w.sl && w.tp && w.entry !== w.sl ? Math.abs(w.tp - w.entry) / Math.abs(w.entry - w.sl) : 0;
+    return `<div class="item"><div class="top"><span>${esc(w.code)} ${esc(w.name || "")}<span class="tag">${dirTxt(w.dir)}</span></span><span>${w.entry}</span></div>
+    <div class="meta">止損 ${w.sl || "-"}　止盈 ${w.tp || "-"}${rr ? "　毛風報比 1:" + rr.toFixed(1) : ""}${w.note ? "<br>" + esc(w.note) : ""}</div>
+    <button class="sm" onclick="toCalc(${w.id})">帶入計算</button>
+    <button class="sm" onclick="toLog(${w.id})">記錄結果</button>
+    <button class="sm danger" onclick="arm(this,'刪除',()=>delWatch(${w.id}))">刪除</button></div>`;
+  }).join("");
+}
+function delWatch(id) { S.watch = S.watch.filter(w => w.id !== id); save(); renderWatch(); }
+function toLog(id) {
+  const w = S.watch.find(x => x.id === id); if (!w) return;
+  $("lCode").value = w.code; $("lName").value = w.name || ""; $("lDir").value = w.dir; $("lEntry").value = w.entry; $("lSl").value = w.sl || "";
+  $("lNote").value = w.note || ""; $("lPlan").checked = true; $("lExit").value = "";
+  showTab("log"); $("lExit").focus();
+}
+
+/* ---------- 交易日誌 ---------- */
+function fee(amt) { return Math.max(20, Math.floor(amt * 0.001425 * S.cfg.disc / 10)); }
+function netPnl(dir, entry, exit, lots) {
+  const sh = lots * 1000;
+  const buy = dir === "L" ? entry : exit, sell = dir === "L" ? exit : entry;
+  const buyAmt = buy * sh, sellAmt = sell * sh;
+  return sellAmt - fee(sellAmt) - Math.floor(sellAmt * S.cfg.tax / 100) - buyAmt - fee(buyAmt);
+}
+function addLog() {
+  const code = normCode($("lCode").value), name = $("lName").value.trim(), entry = parseFloat($("lEntry").value), exit = parseFloat($("lExit").value);
+  const lots = parseInt($("lLots").value, 10), sl = parseFloat($("lSl").value) || 0, dir = $("lDir").value;
+  if (!code || !(entry > 0) || !(exit > 0) || !(lots > 0)) { $("logMsg").textContent = "請填寫代號、進出場價與張數"; return; }
+  learn(code, name);
+  const pnl = netPnl(dir, entry, exit, lots);
+  const risk = sl && sl !== entry ? Math.abs(entry - sl) * lots * 1000 : 0;
+  S.logs.unshift({ id: Date.now(), date: $("lDate").value, code, name, dir, entry, exit, lots, sl, plan: $("lPlan").checked, note: $("lNote").value.trim(), pnl, r: risk ? pnl / risk : null });
+  $("logMsg").textContent = `已儲存：淨損益 ${money(pnl)} 元`;
+  ["lCode", "lName", "lEntry", "lExit", "lSl", "lNote"].forEach(id => $(id).value = "");
+  save(); renderLog();
+}
+function renderLog() {
+  const el = $("logList");
+  if (!S.logs.length) { el.innerHTML = '<div class="empty">還沒有交易記錄</div>'; return; }
+  el.innerHTML = S.logs.map(l => `<div class="item"><div class="top"><span>${esc(l.code)} ${esc(l.name || "")}<span class="tag">${dirTxt(l.dir)}</span><span class="tag">${l.plan ? "照計畫" : "未照計畫"}</span></span><span class="${cls(l.pnl)}">${money(l.pnl)}</span></div>
+    <div class="meta">${esc(l.date || "")}　${l.entry} → ${l.exit}　${l.lots} 張${l.r !== null ? "　" + l.r.toFixed(2) + "R" : ""}${l.note ? "<br>" + esc(l.note) : ""}</div>
+    <button class="sm danger" onclick="arm(this,'刪除',()=>delLog(${l.id}))">刪除</button></div>`).join("");
+}
+function delLog(id) { S.logs = S.logs.filter(l => l.id !== id); save(); renderLog(); renderStat(); }
+
+/* ---------- 盤中觀察 ---------- */
+const lvToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const lvNow = () => new Date().toTimeString().slice(0, 8);
+function lvState() {
+  if (!S.live || S.live.date !== lvToday()) {
+    const o = S.live || {};
+    S.live = { date: lvToday(), code: o.code || "", name: o.name || "", prevC: 0, prevH: 0, prevL: 0, avg: 0, open: 0, orb: null, r: [], ev: [] };
+  }
+  return S.live;
+}
+function lvLoad() {
+  const L = lvState(), set = (id, v) => { $(id).value = v || ""; };
+  set("lvCode", L.code); set("lvName", L.name); set("lvPrevC", L.prevC); set("lvPrevH", L.prevH);
+  set("lvPrevL", L.prevL); set("lvAvg", L.avg); set("lvOpen", L.open);
+  $("lvWorker").value = S.cfg.worker || ""; $("lvSrc").value = S.cfg.src || "fugle"; $("lvSec").value = String(S.cfg.sec || 5); $("lvToken").value = S.cfg.token || "";
+  lvRender(); lvKDraw();
+}
+function lvSave() {
+  const L = lvState(), g = id => parseFloat($(id).value) || 0;
+  L.code = normCode($("lvCode").value); L.name = $("lvName").value.trim();
+  L.prevC = g("lvPrevC"); L.prevH = g("lvPrevH"); L.prevL = g("lvPrevL"); L.avg = g("lvAvg"); L.open = g("lvOpen");
+  save(); lvRender();
+}
+function lvLevels(L) {
+  const lv = [], ps = L.r.map(x => x.p);
+  const add = (n, v) => { if (v > 0) lv.push({ n, v: snapTick(v, "NEAREST") }); };
+  add("昨收", L.prevC); add("前日高", L.prevH); add("前日低", L.prevL); add("均價", L.avg); add("開盤", L.open || ps[0] || 0);
+  if (ps.length) { add("今日高", Math.max(...ps, L.hi || 0)); add("今日低", Math.min(...ps, L.lo > 0 ? L.lo : Infinity)); }
+  if (L.orb) { add("開盤區間高", L.orb.h); add("開盤區間低", L.orb.l); }
+  if (L.prevH && L.prevL && L.prevC) {
+    const P = (L.prevH + L.prevL + L.prevC) / 3, R = L.prevH - L.prevL;
+    add("樞紐R2", P + R); add("樞紐R1", 2 * P - L.prevL); add("樞紐P", P); add("樞紐S1", 2 * P - L.prevH); add("樞紐S2", P - R);
+  }
+  if (L.prevC) { add("漲停", snapTick(L.prevC * 1.1, "FLOOR")); add("跌停", snapTick(L.prevC * 0.9, "CEIL")); }
+  return lv;
+}
+function lvGroup(arr) {
+  const m = new Map();
+  arr.forEach(x => { const k = x.v.toFixed(2); if (m.has(k)) m.get(k).n += "／" + x.n; else m.set(k, { n: x.n, v: x.v }); });
+  return [...m.values()];
+}
+function lvAdd(price, vol) {
+  const L = lvState(), msg = $("lvMsg");
+  const p = price !== undefined ? price : parseFloat($("lvPx").value);
+  const v = vol !== undefined ? vol : (parseFloat($("lvVol").value) || null);
+  if (!(p > 0)) { msg.textContent = "請輸入現價"; return; }
+  const prev = L.r.length ? L.r[L.r.length - 1].p : null, i = L.r.length, t = lvNow();
+  const lvs = lvLevels(L).filter(x => !/^今日/.test(x.n));
+  const ps = L.r.map(x => x.p), add = [], fk = new Set();
+  L.ev.forEach(e => {
+    if ((e.k === "up" || e.k === "dn") && !e.fk && i - e.i >= 1 && i - e.i <= 8) {
+      if (e.k === "up" && p < e.lv) { e.fk = 1; fk.add(e.n); add.push({ i, t, k: "fk", m: "假突破？回落到 " + e.n + " " + formatPrice(e.lv) + " 之下" }); }
+      if (e.k === "dn" && p > e.lv) { e.fk = 1; fk.add(e.n); add.push({ i, t, k: "fk", m: "假跌破？收回 " + e.n + " " + formatPrice(e.lv) + " 之上" }); }
+    }
+  });
+  if (prev !== null) {
+    lvs.forEach(x => {
+      if (fk.has(x.n)) return;
+      if (prev < x.v && p >= x.v) add.push({ i, t, k: "up", m: "站上 " + x.n + " " + formatPrice(x.v), lv: x.v, n: x.n });
+      else if (prev > x.v && p <= x.v) add.push({ i, t, k: "dn", m: "跌破 " + x.n + " " + formatPrice(x.v), lv: x.v, n: x.n });
+    });
+    const hi = Math.max(...ps), lo = Math.min(...ps), last = L.ev[L.ev.length - 1];
+    const ext = (k, txt) => {
+      if (last && last.k === k && last.i === i - 1) { last.i = i; last.t = t; last.m = txt; }
+      else add.push({ i, t, k, m: txt });
+    };
+    if (p > hi) ext("hi", "創今日新高 " + formatPrice(p));
+    else if (p < lo) ext("lo", "創今日新低 " + formatPrice(p));
+  }
+  L.r.push({ t, p, v });
+  L.ev.push(...add);
+  if (add.some(e => e.k === "up" || e.k === "dn" || e.k === "fk") && typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(80);
+  $("lvPx").value = ""; $("lvVol").value = "";
+  msg.textContent = "已記錄 " + formatPrice(p) + "（" + t + "）";
+  save(); lvRender();
+  if (price === undefined) $("lvPx").focus();
+}
+function lvNudge(d) {
+  const L = lvState(), base = L.r.length ? L.r[L.r.length - 1].p : parseFloat($("lvPx").value);
+  if (!(base > 0)) { $("lvMsg").textContent = "請先輸入第一筆現價"; return; }
+  lvAdd(stepTicks(base, 1, d), null);
+}
+function lvOrb() {
+  const L = lvState();
+  if (L.r.length < 2) { $("lvMsg").textContent = "至少要有 2 筆現價才能鎖定開盤區間"; return; }
+  const ps = L.r.map(x => x.p);
+  L.orb = { h: Math.max(...ps), l: Math.min(...ps) };
+  $("lvMsg").textContent = "開盤區間已鎖定：" + formatPrice(L.orb.l) + " ～ " + formatPrice(L.orb.h);
+  save(); lvRender();
+}
+function lvUndo() {
+  const L = lvState(); if (!L.r.length) return;
+  L.r.pop(); L.ev = L.ev.filter(e => e.i < L.r.length);
+  save(); lvRender();
+}
+function lvClear() { const L = lvState(); L.r = []; L.ev = []; L.orb = null; save(); lvRender(); }
+
+function lvChart(rs, res, sup) {
+  const W = 320, H = 150, pd = 8, RX = 46;
+  const ps = rs.map(x => x.p), vals = ps.concat(res ? [res.v] : [], sup ? [sup.v] : []);
+  let mx = Math.max(...vals), mn = Math.min(...vals);
+  if (mx === mn) { mx += 0.5; mn -= 0.5; }
+  const y = v => (pd + (mx - v) / (mx - mn) * (H - 2 * pd)).toFixed(1);
+  const x = k => (rs.length < 2 ? (W - RX) / 2 : pd + k / (rs.length - 1) * (W - RX - 2 * pd)).toFixed(1);
+  const pts = rs.map((r, k) => x(k) + "," + y(r.p)).join(" ");
+  const ln = (o, c) => o ? '<line x1="' + pd + '" x2="' + (W - RX) + '" y1="' + y(o.v) + '" y2="' + y(o.v) + '" stroke="var(' + c + ')" stroke-dasharray="4 3" /><text x="' + (W - RX + 3) + '" y="' + (parseFloat(y(o.v)) + 3) + '" font-size="10" style="fill:var(' + c + ')">' + formatPrice(o.v) + '</text>' : "";
+  const lastX = x(rs.length - 1), lastY = y(ps[ps.length - 1]);
+  return '<svg class="lvchart" viewBox="0 0 ' + W + ' ' + H + '">' + ln(res, "--up") + ln(sup, "--down") +
+    '<polyline points="' + pts + '" fill="none" stroke="var(--ac)" stroke-width="2" />' +
+    '<circle cx="' + lastX + '" cy="' + lastY + '" r="3.5" style="fill:var(--ac)" />' +
+    '<text x="' + (W - RX + 3) + '" y="' + (parseFloat(lastY) + 3) + '" font-size="10" font-weight="700" style="fill:var(--ac)">' + formatPrice(ps[ps.length - 1]) + '</text></svg>';
+}
+
+function lvRender() {
+  const L = lvState(), el = $("lvRead"), rs = L.r;
+  if (!rs.length) { el.innerHTML = '<div class="empty">輸入第一筆現價後，開始研判</div>'; return; }
+  const ps = rs.map(x => x.p), cur = ps[ps.length - 1];
+  const dayH = Math.max(...ps, L.hi || 0), dayL = Math.min(...ps, L.lo > 0 ? L.lo : Infinity), open = L.open || ps[0];
+  const all = lvLevels(L);
+  const st = cur < 30 ? 1 : cur < 100 ? 5 : cur < 500 ? 10 : cur < 1000 ? 50 : 100;
+  const lo = Math.floor(cur / st) * st === cur ? cur - st : Math.floor(cur / st) * st;
+  all.push({ n: "整數關卡", v: (Math.floor(cur / st) + 1) * st }, { n: "整數關卡", v: lo });
+  const ups = lvGroup(all.filter(x => x.v > cur).sort((a, b) => a.v - b.v));
+  const dns = lvGroup(all.filter(x => x.v < cur).sort((a, b) => b.v - a.v));
+  const res = ups[0], sup = dns[0];
+  lvLv = { res, sup };
+  const pct = x => (((x.v - cur) / cur * 100) >= 0 ? "+" : "") + ((x.v - cur) / cur * 100).toFixed(2) + "%";
+  const dist = x => pct(x) + "／" + Math.abs(countTicks(cur, x.v)) + " 檔";
+
+  let sc = 0; const why = [];
+  const cmp = (n, v) => { if (v > 0 && cur > v) { sc++; why.push("站上" + n); } else if (v > 0 && cur < v) { sc--; why.push("低於" + n); } };
+  cmp("均價", L.avg); cmp("開盤", open); cmp("昨收", L.prevC);
+  if (ps.length >= 4) { const a = ps[ps.length - 4]; if (cur > a) { sc++; why.push("近期墊高"); } else if (cur < a) { sc--; why.push("近期走低"); } }
+  const bias = sc >= 3 ? ["偏強", "up"] : sc <= -3 ? ["偏弱", "down"] : ["中性／盤整", ""];
+  const pos = dayH > dayL ? Math.round((cur - dayL) / (dayH - dayL) * 100) + "%" : "-";
+
+  let vtxt = "未輸入";
+  const vs = rs.filter(x => x.v);
+  if (vs.length >= 3) {
+    const d = []; for (let k = 1; k < vs.length; k++) d.push(vs[k].v - vs[k - 1].v);
+    const last = d[d.length - 1], avg = d.slice(0, -1).reduce((a, b) => a + b, 0) / (d.length - 1), pd = vs[vs.length - 1].p - vs[vs.length - 2].p;
+    if (avg > 0 && last > avg * 1.5) vtxt = pd > 0 ? "價漲量增" : pd < 0 ? "價跌量增" : "量增價平";
+    else if (avg > 0 && last < avg * 0.5) vtxt = "量縮";
+    else vtxt = "量能平穩";
+  }
+  const tile = (k, v, c) => '<div class="tile"><span>' + k + '</span><b class="' + (c || "") + '">' + v + '</b></div>';
+  const sum = "現價 " + formatPrice(cur) + "，位於今日區間 " + pos + "。" + (why.length ? why.join("、") + "。" : "") +
+    (res ? "最近壓力：" + esc(res.n) + " " + formatPrice(res.v) + "（" + dist(res) + "）。" : "") +
+    (sup ? "最近支撐：" + esc(sup.n) + " " + formatPrice(sup.v) + "（" + dist(sup) + "）。" : "") +
+    "觀察重點：" + (res ? "能否" + (vtxt === "價漲量增" ? "" : "放量") + "站穩 " + formatPrice(res.v) + " 之上" : "") + (sup ? "；若跌破 " + formatPrice(sup.v) + " 則轉弱" : "") + "。";
+  const rows = ups.slice(0, 4).reverse().map(x => '<div class="lvrow r"><span>' + esc(x.n) + '</span><span>' + formatPrice(x.v) + '　' + pct(x) + '</span></div>').join("") +
+    '<div class="lvrow cur"><span>現價</span><span>' + formatPrice(cur) + '</span></div>' +
+    dns.slice(0, 4).map(x => '<div class="lvrow s"><span>' + esc(x.n) + '</span><span>' + formatPrice(x.v) + '　' + pct(x) + '</span></div>').join("");
+  const evs = L.ev.slice(-8).reverse().map(e => '<div class="ev ' + e.k + '"><time>' + e.t + '</time><span>' + esc(e.m) + '</span></div>').join("") || '<div class="empty">還沒有訊號</div>';
+  el.innerHTML = '<h2>研判（依你輸入的價位推算）</h2><div class="tiles">' +
+    tile("目前偏向", bias[0], bias[1]) + tile("今日區間位置", pos) + tile("今日高／低", formatPrice(dayH) + " / " + formatPrice(dayL)) + tile("量能", vtxt) + '</div>' +
+    '<p class="lvsum">' + sum + '</p>' + lvChart(rs, res, sup) +
+    '<h2 style="margin-top:14px">上下關鍵價位</h2>' + rows +
+    '<h2 style="margin-top:14px">訊號紀錄</h2>' + evs +
+    '<p class="note">這是依你手動輸入的價格做的機械式研判，沒有連接即時報價，也不構成投資建議。壓力與支撐是機率上的參考，不是保證。</p>';
+}
+
+/* ---------- 自動更新（需 Worker） ---------- */
+let lvTimer = null, lvBusy = false;
+function lvSess() {
+  const t = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Taipei" })), d = t.getDay(), m = t.getHours() * 60 + t.getMinutes();
+  return d >= 1 && d <= 5 && m >= 535 && m <= 815;
+}
+async function lvPoll(force) {
+  const st = $("lvAutoMsg");
+  if (lvBusy) return;
+  if (!force && !lvSess()) { st.textContent = "非交易時段，暫停更新（" + lvNow() + "）"; return; }
+  lvBusy = true;
+  try {
+    const base = $("lvWorker").value.trim().replace(/\/+$/, ""), sym = normCode($("lvCode").value);
+    if (!/^https:\/\//.test(base) || !sym) throw new Error("請先填 Worker 網址（https://開頭）與股票代號");
+    const tk = $("lvToken").value;
+    const r = await fetch(base + "/quote?symbol=" + encodeURIComponent(sym) + "&src=" + $("lvSrc").value, tk ? { headers: { "X-Token": tk } } : {});
+    const q = await r.json();
+    if (!r.ok || q.error) throw new Error(q.error || "HTTP " + r.status);
+    const L = lvState();
+    const setIf = (k, id, v) => { if (v > 0 && L[k] !== v) { L[k] = v; $(id).value = v; } };
+    setIf("prevC", "lvPrevC", q.prevClose); setIf("avg", "lvAvg", q.avg); setIf("open", "lvOpen", q.open);
+    if (q.high > 0) L.hi = q.high;
+    if (q.low > 0) L.lo = q.low;
+    if (q.name && !$("lvName").value) { $("lvName").value = q.name; L.name = q.name; }
+    const last = L.r[L.r.length - 1];
+    if (q.price > 0 && (!last || last.p !== q.price)) lvAdd(q.price, q.volume || null);
+    else { save(); lvRender(); }
+    st.textContent = "已更新 " + lvNow() + (q.price > 0 ? "，現價 " + formatPrice(q.price) : "，尚無成交價") + (q.date && q.date !== lvToday() ? "（資料日期 " + q.date + "，非今日）" : "");
+    lvQ = q; lvKTick();
+  } catch (e) {
+    st.textContent = "更新失敗：" + e.message + "（若是 Failed to fetch，請檢查 Worker 網址與 ALLOWED_ORIGIN）";
+  } finally { lvBusy = false; }
+}
+function lvAuto() {
+  const btn = $("lvAutoBtn");
+  if (lvTimer) { clearInterval(lvTimer); lvTimer = null; btn.textContent = "開始自動更新"; return; }
+  S.cfg.worker = $("lvWorker").value.trim(); S.cfg.src = $("lvSrc").value; S.cfg.sec = parseInt($("lvSec").value, 10) || 5; S.cfg.token = $("lvToken").value;
+  save(); lvPoll(true);
+  lvTimer = setInterval(() => lvPoll(false), Math.max(3, S.cfg.sec) * 1000);
+  btn.textContent = "停止自動更新";
+}
+
+/* ---------- K 線圖 ---------- */
+let lvTf = "5", lvKData = {}, lvKErr = "", lvKAt = 0, lvQ = null, lvLv = {};
+function lvSetTf(tf) {
+  lvTf = tf;
+  document.querySelectorAll("#lvKTabs button").forEach(b => b.classList.toggle("on", b.dataset.tf === tf));
+  lvKFetch(); lvKDraw();
+}
+function lvKTick() {
+  const gap = lvTf === "D" ? 60000 : 4000;
+  if (Date.now() - lvKAt > gap) lvKFetch(); else lvKDraw();
+}
+async function lvKFetch() {
+  const base = $("lvWorker").value.trim().replace(/\/+$/, ""), sym = normCode($("lvCode").value), tf = lvTf, tk = $("lvToken").value;
+  if (!/^https:\/\//.test(base) || !sym) { lvKErr = "請先填 Worker 網址與股票代號"; lvKDraw(); return; }
+  lvKAt = Date.now();
+  try {
+    const r = await fetch(base + "/candles?symbol=" + encodeURIComponent(sym) + "&tf=" + tf, tk ? { headers: { "X-Token": tk } } : {});
+    const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || "HTTP " + r.status);
+    lvKData[tf] = j.data || []; lvKErr = j.histOk === false ? "（歷史分K取得失敗，只顯示今日）" : "";
+  } catch (e) { lvKErr = "K 線更新失敗：" + e.message; }
+  lvKDraw();
+}
+function lvKGet() {
+  const d = (lvKData[lvTf] || []).slice();
+  if (lvTf === "D" && lvQ && lvQ.price > 0 && lvQ.date) {
+    const b = { t: lvQ.date, o: lvQ.open || lvQ.price, h: lvQ.high || lvQ.price, l: lvQ.low || lvQ.price, c: lvQ.price, v: lvQ.volume || 0 };
+    if (d.length && d[d.length - 1].t.slice(0, 10) === lvQ.date) d[d.length - 1] = b; else d.push(b);
+  }
+  return d;
+}
+function lvKDraw() {
+  const box = $("lvKBox"), all = lvKGet();
+  if (!all.length) { box.innerHTML = '<div class="empty">' + esc(lvKErr || "設定 Worker 並開始自動更新後，這裡會顯示 K 線") + '</div>'; return; }
+  const N = 50, d = all.slice(-N), n = d.length, off = all.length - n;
+  const W = 340, RX = 42, pd = 6, PT = 8, PH = 168, VT = 184, VH = 46, H = 252;
+  const slot = (W - RX - 2 * pd) / N, bw = Math.max(1.5, slot * 0.62);
+  const cx = i => pd + (i + N - n + 0.5) * slot;
+  const ma = k => all.map((_, i) => i + 1 < k ? null : all.slice(i + 1 - k, i + 1).reduce((a, b) => a + b.c, 0) / k).slice(off);
+  let hi = Math.max(...d.map(x => x.h)), lo = Math.min(...d.map(x => x.l));
+  const pv = (hi - lo) * 0.06 || hi * 0.01; hi += pv; lo -= pv;
+  const y = v => (PT + (hi - v) / (hi - lo) * PH).toFixed(1);
+  const vmax = Math.max(...d.map(x => x.v), 1), minute = lvTf !== "D";
+  const step = !minute ? 10 : lvTf === "5" ? 12 : lvTf === "15" ? 8 : 6;
+  let g = "";
+  d.forEach((c, i) => {
+    const x = cx(i);
+    if (minute && i && d[i - 1].t.slice(0, 10) !== c.t.slice(0, 10)) g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + PT + '" y2="' + (VT + VH) + '" style="stroke:var(--bd)" />';
+    if (i % step === 0) g += '<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" font-size="9" text-anchor="middle" style="fill:var(--sub)">' + esc(minute ? c.t.slice(11, 16) : c.t.slice(5, 10)) + '</text>';
+  });
+  d.forEach((c, i) => {
+    const col = c.c >= c.o ? "var(--up)" : "var(--down)", x = cx(i);
+    const yo = parseFloat(y(c.o)), yc = parseFloat(y(c.c)), top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yo - yc)), vh = c.v / vmax * VH;
+    g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + y(c.h) + '" y2="' + y(c.l) + '" style="stroke:' + col + '" />' +
+      '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" style="fill:' + col + '" />' +
+      '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + (VT + VH - vh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + vh.toFixed(1) + '" style="fill:' + col + ';opacity:.55" />';
+  });
+  const line = (arr, col) => {
+    const p = arr.map((v, i) => v == null ? null : cx(i).toFixed(1) + "," + y(v)).filter(Boolean).join(" ");
+    return p ? '<polyline points="' + p + '" fill="none" stroke-width="1.2" style="stroke:' + col + '" />' : "";
+  };
+  g += line(ma(5), "var(--ac)") + line(ma(20), "#d97706");
+  const lv = (o, c) => o && o.v > lo && o.v < hi
+    ? '<line x1="' + pd + '" x2="' + (W - RX) + '" y1="' + y(o.v) + '" y2="' + y(o.v) + '" stroke-dasharray="4 3" style="stroke:' + c + '" /><text x="' + (W - RX + 3) + '" y="' + (parseFloat(y(o.v)) + 3) + '" font-size="9" style="fill:' + c + '">' + formatPrice(o.v) + '</text>' : "";
+  g += lv(lvLv.res, "var(--up)") + lv(lvLv.sup, "var(--down)");
+  const L = d[n - 1];
+  g += '<line x1="' + pd + '" x2="' + (W - RX) + '" y1="' + y(L.c) + '" y2="' + y(L.c) + '" stroke-dasharray="1 3" style="stroke:var(--ac)" /><text x="' + (W - RX + 3) + '" y="' + (parseFloat(y(L.c)) + 3) + '" font-size="10" font-weight="700" style="fill:var(--ac)">' + formatPrice(L.c) + '</text>';
+  g += '<text x="' + (W - RX + 3) + '" y="' + (PT + 8) + '" font-size="9" style="fill:var(--sub)">' + formatPrice(hi) + '</text><text x="' + (W - RX + 3) + '" y="' + (PT + PH) + '" font-size="9" style="fill:var(--sub)">' + formatPrice(lo) + '</text>';
+  const m5 = ma(5)[n - 1], m20 = ma(20)[n - 1];
+  box.innerHTML = '<div class="lvsum" style="margin:0 0 6px;font-size:.84rem">最新一根 ' + esc(minute ? L.t.slice(5, 16).replace("T", " ") : L.t.slice(0, 10)) +
+    '　開 ' + formatPrice(L.o) + ' 高 ' + formatPrice(L.h) + ' 低 ' + formatPrice(L.l) + ' 收 ' + formatPrice(L.c) + '　量 ' + Math.round(L.v).toLocaleString() + ' 張' +
+    (m5 != null ? '　MA5 ' + m5.toFixed(2) : "") + (m20 != null ? '　MA20 ' + m20.toFixed(2) : "") + '</div>' +
+    '<svg class="lvchart" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>' + (lvKErr ? '<p class="note">' + esc(lvKErr) + '</p>' : "");
+}
+
+/* ---------- 備份 ---------- */
+function bkExport() {
+  const t = JSON.stringify(S), manual = () => { $("bkBox").value = t; $("bkMsg").textContent = "請全選上方文字手動複製"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { $("bkMsg").textContent = "已複製，可貼到另一個網址的「匯入」"; }, manual);
+  else manual();
+}
+function bkImport() {
+  try {
+    const o = JSON.parse($("bkBox").value);
+    if (!o || typeof o !== "object" || !Array.isArray(o.logs)) throw new Error("bad");
+    S = Object.assign({ watch: [], logs: [], dict: {}, tx: [], prices: {}, cfg: S.cfg }, o);
+    save(); renderWatch(); renderLog(); renderInv(); renderStat();
+    $("bkMsg").textContent = "已匯入";
+  } catch (e) { $("bkMsg").textContent = "格式不正確"; }
+}
+
+/* ---------- 投資紀錄 ---------- */
+const isEtf = c => /^00/.test(c);
+const invFee = (amt, sh) => Math.max(sh < 1000 ? 1 : 20, Math.floor(amt * 0.001425 * S.cfg.disc / 10));
+const invTax = (amt, c) => Math.floor(amt * (isEtf(c) ? 0.001 : 0.003));
+
+function replay() {
+  const pos = {}, rid = {};
+  [...S.tx].sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.id - b.id).forEach(t => {
+    const p = pos[t.code] || (pos[t.code] = { code: t.code, name: t.name, sh: 0, cost: 0, real: 0, div: 0 });
+    if (t.name) p.name = t.name;
+    if (t.type === "B") { p.sh += t.sh; p.cost += t.price * t.sh + t.fee; }
+    else if (t.type === "S") {
+      const avg = p.sh ? p.cost / p.sh : 0;
+      const r = t.price * t.sh - t.fee - t.tax - avg * t.sh;
+      p.sh -= t.sh; p.cost -= avg * t.sh; p.real += r; rid[t.id] = r;
+      if (p.sh < 0) p.bad = true;
+      if (p.sh <= 0) { p.sh = 0; p.cost = 0; }
+    } else { p.div += t.price; }
+  });
+  return { pos: Object.values(pos), rid };
+}
+function unrealOf(p) {
+  const px = S.prices[p.code];
+  if (!(p.sh > 0 && px > 0)) return null;
+  const amt = px * p.sh;
+  return amt - invFee(amt, p.sh) - invTax(amt, p.code) - p.cost;
+}
+function invType() {
+  const d = $("iType").value === "D";
+  $("iPLabel").textContent = d ? "股息總額（元）" : "成交價";
+  $("iSh").disabled = d;
+  if (d) $("iSh").value = "";
+}
+function addTx() {
+  const code = normCode($("iCode").value), name = $("iName").value.trim(), type = $("iType").value;
+  const price = parseFloat($("iPrice").value), sh = parseInt($("iSh").value, 10) || 0, msg = $("invMsg");
+  if (!code || !(price > 0) || (type !== "D" && !(sh > 0))) { msg.textContent = "請填寫代號、價格與股數"; return; }
+  if (type === "S") {
+    const held = (replay().pos.find(p => p.code === code) || {}).sh || 0;
+    if (sh > held) { msg.textContent = "目前庫存只有 " + held + " 股，不能賣 " + sh + " 股"; return; }
+  }
+  learn(code, name);
+  const amt = price * sh;
+  S.tx.unshift({ id: Date.now(), date: $("iDate").value, code, name: name || nameOf(code), type, price, sh: type === "D" ? 0 : sh,
+    fee: type === "D" ? 0 : invFee(amt, sh), tax: type === "S" ? invTax(amt, code) : 0 });
+  msg.textContent = "已儲存";
+  ["iCode", "iName", "iPrice", "iSh"].forEach(id => $(id).value = "");
+  save(); renderInv(); renderStat();
+}
+function delTx(id) {
+  const old = S.tx;
+  S.tx = S.tx.filter(t => t.id !== id);
+  if (replay().pos.some(p => p.bad)) { S.tx = old; $("invMsg").textContent = "無法刪除：後面的賣出紀錄需要這筆買進"; return; }
+  save(); renderInv(); renderStat();
+}
+function setPx(code, v) {
+  const n = parseFloat(v);
+  if (n > 0) S.prices[code] = n; else delete S.prices[code];
+  save(); renderInv(); renderStat();
+}
+function renderInv() {
+  const { pos, rid } = replay();
+  let cost = 0, mv = 0, un = 0, real = 0, div = 0, hasUn = false;
+  const held = pos.filter(p => p.sh > 0);
+  held.forEach(p => {
+    cost += p.cost;
+    const u = unrealOf(p);
+    if (u !== null) { un += u; mv += S.prices[p.code] * p.sh; hasUn = true; }
+  });
+  pos.forEach(p => { real += p.real; div += p.div; });
+  const tile = (k, v, c) => `<div class="tile"><span>${k}</span><b class="${c || ""}">${v}</b></div>`;
+  const all = real + div + un;
+  $("invSum").innerHTML = `<div class="tiles">${tile("持股成本", Math.round(cost).toLocaleString())}${tile("市值（依現價）", hasUn ? Math.round(mv).toLocaleString() : "-")}${tile("未實現（預估）", hasUn ? money(un) : "-", cls(un))}${tile("已實現", money(real), cls(real))}${tile("股息收入", "+" + Math.round(div).toLocaleString(), "up")}${tile("合計損益", money(all), cls(all))}</div><p class="note">成本採移動平均並含買進手續費。未實現已預扣賣出手續費與證交稅（股票 0.3%、ETF 0.1%）。沒填現價的持股不計入市值與未實現。</p>`;
+  $("invHold").innerHTML = held.length ? held.map(p => {
+    const u = unrealOf(p);
+    return `<div class="item"><div class="top"><span>${esc(p.code)} ${esc(p.name || nameOf(p.code))}</span><span class="${cls(u)}">${u === null ? "請填現價" : money(u) + "（" + (u / p.cost * 100).toFixed(1) + "%）"}</span></div>
+    <div class="meta">${p.sh.toLocaleString()} 股　均價 ${(p.cost / p.sh).toFixed(2)}　成本 ${Math.round(p.cost).toLocaleString()}</div>
+    <input inputmode="decimal" placeholder="輸入現價" value="${S.prices[p.code] || ""}" data-c="${esc(p.code)}" onchange="setPx(this.dataset.c, this.value)" style="width:140px" /></div>`;
+  }).join("") : '<div class="empty">目前沒有持股</div>';
+  const tn = { B: "買進", S: "賣出", D: "股息" };
+  const rows = [...S.tx].sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
+  $("invList").innerHTML = rows.length ? rows.map(t => {
+    const right = t.type === "S" ? `<span class="${cls(rid[t.id])}">${money(rid[t.id] || 0)}</span>` : t.type === "D" ? `<span class="up">+${Math.round(t.price).toLocaleString()}</span>` : `<span>${Math.round(t.price * t.sh + t.fee).toLocaleString()}</span>`;
+    const meta = t.type === "D" ? esc(t.date || "") : `${esc(t.date || "")}　${t.price} × ${t.sh.toLocaleString()} 股　手續費 ${t.fee}${t.tax ? "　稅 " + t.tax : ""}`;
+    return `<div class="item"><div class="top"><span>${esc(t.code)} ${esc(t.name || "")}<span class="tag">${tn[t.type]}</span></span>${right}</div><div class="meta">${meta}</div>
+    <button class="sm danger" onclick="arm(this,'刪除',()=>delTx(${t.id}))">刪除</button></div>`;
+  }).join("") : '<div class="empty">還沒有投資紀錄</div>';
+}
+function renderTotal() {
+  const day = S.logs.reduce((a, x) => a + x.pnl, 0);
+  let real = 0, div = 0, un = 0, hasUn = false;
+  replay().pos.forEach(p => { real += p.real; div += p.div; const u = unrealOf(p); if (u !== null) { un += u; hasUn = true; } });
+  const t = (k, v, c) => `<div class="tile"><span>${k}</span><b class="${c || ""}">${v}</b></div>`;
+  const all = day + real + div + un;
+  $("totalBody").innerHTML = `<h2>全部合計（當沖＋投資）</h2><div class="tiles">${t("當沖淨損益", money(day), cls(day))}${t("投資已實現＋股息", money(real + div), cls(real + div))}${t("投資未實現（預估）", hasUn ? money(un) : "-", cls(un))}${t("總計", money(all), cls(all))}</div>`;
+}
+
+/* ---------- 統計 ---------- */
+function agg(arr) {
+  const n = arr.length, wins = arr.filter(x => x.pnl > 0), loss = arr.filter(x => x.pnl <= 0);
+  const total = arr.reduce((a, x) => a + x.pnl, 0);
+  const avgW = wins.length ? wins.reduce((a, x) => a + x.pnl, 0) / wins.length : 0;
+  const avgL = loss.length ? Math.abs(loss.reduce((a, x) => a + x.pnl, 0) / loss.length) : 0;
+  return { n, rate: n ? wins.length / n : 0, total, avgW, avgL, payoff: avgL ? avgW / avgL : 0, exp: n ? total / n : 0 };
+}
+function renderStat() {
+  renderTotal();
+  const el = $("statBody");
+  if (!S.logs.length) { el.innerHTML = '<div class="empty">記錄交易後，這裡會顯示你自己的實際數據</div>'; return; }
+  const a = agg(S.logs), p = agg(S.logs.filter(x => x.plan)), u = agg(S.logs.filter(x => !x.plan));
+  const rs = S.logs.filter(x => x.r !== null), avgR = rs.length ? rs.reduce((s, x) => s + x.r, 0) / rs.length : null;
+  const t = (k, v, c) => `<div class="tile"><span>${k}</span><b class="${c || ""}">${v}</b></div>`;
+  el.innerHTML = `<h2>整體（已扣手續費與證交稅）</h2><div class="tiles">
+    ${t("交易筆數", a.n)}${t("勝率", (a.rate * 100).toFixed(0) + "%")}
+    ${t("總淨損益", money(a.total), cls(a.total))}${t("每筆期望值", money(a.exp), cls(a.exp))}
+    ${t("平均賺", "+" + Math.round(a.avgW).toLocaleString(), "up")}${t("平均賠", "-" + Math.round(a.avgL).toLocaleString(), "down")}
+    ${t("賺賠比", a.payoff ? "1 : " + a.payoff.toFixed(2) : "-")}${t("平均 R", avgR === null ? "-" : avgR.toFixed(2) + "R")}</div>
+    <h2 style="margin-top:16px">有無照計畫</h2><div class="tiles">
+    ${t("照計畫（" + p.n + " 筆）", p.n ? money(p.total) + "　" + (p.rate * 100).toFixed(0) + "%" : "-", cls(p.total))}
+    ${t("未照計畫（" + u.n + " 筆）", u.n ? money(u.total) + "　" + (u.rate * 100).toFixed(0) + "%" : "-", cls(u.total))}</div>
+    <p class="note">${a.n < 30 ? "目前只有 " + a.n + " 筆，樣本偏少，數字僅供參考，建議累積 30 筆以上再檢討。" : "每筆期望值若為負，代表目前的做法長期會虧，優先檢討進場條件與停損紀律。"}</p>`;
+}
+
+function saveCfg() {
+  const d = parseFloat($("cDisc").value), t = parseFloat($("cTax").value);
+  if (d > 0) S.cfg.disc = d;
+  if (t >= 0) S.cfg.tax = t;
+  save();
+}
+function clearAll() { S.watch = []; S.logs = []; S.tx = []; S.prices = {}; S.live = null; save(); renderWatch(); renderLog(); renderInv(); renderStat(); }
+
+load();
+$("cDisc").value = S.cfg.disc; $("cTax").value = S.cfg.tax;
+const d0 = new Date(); $("lDate").value = d0.getFullYear() + "-" + String(d0.getMonth() + 1).padStart(2, "0") + "-" + String(d0.getDate()).padStart(2, "0");
+$("iDate").value = $("lDate").value;
+renderWatch(); renderLog(); renderInv(); renderStat();
+</script>
+<script>
+  let TAX_RATE = 0.0015;
+  let MIN_FEE = 20;
+  let kind = "STOCK";
+  const PREF_IDS = ["slMode", "slVal", "maxRisk", "discount", "rrInput", "unit", "kind", "taxPct"];
+  let dir = "LONG";
+  let rawTP = "";
+  let rawSL = "";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    PREF_IDS.forEach(id => {
+      const v = lsGet("tw_dt_rr2_" + id);
+      if (v !== null) document.getElementById(id).value = v;
+    });
+    const savedRR = parseFloat(document.getElementById("rrInput").value) || 3;
+    updateRRUI(savedRR);
+    updateRuleLabel();
+    setDir(lsGet("tw_dt_rr2_dir") || "LONG", false);
+  });
+
+  document.getElementById("entry").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && rawTP) {
+      copyText("tp");
+      e.target.select();
+    }
+  });
+
+  function setRR(val) {
+    document.getElementById("rrInput").value = val;
+    document.getElementById("rrSlider").value = Math.min(10, Math.max(1, val));
+    updateRRUI(val);
+    savePrefs();
+    calc();
+  }
+
+  function syncRRFromSlider(val) {
+    const num = parseFloat(val);
+    document.getElementById("rrInput").value = num;
+    updateRRUI(num);
+    savePrefs();
+    calc();
+  }
+
+  function syncRRFromInput(val) {
+    const num = parseFloat(val);
+    if (!isNaN(num) && num > 0) {
+      document.getElementById("rrSlider").value = Math.min(10, Math.max(1, num));
+      updateRRUI(num);
+      savePrefs();
+    }
+    calc();
+  }
+
+  function updateRRUI(val) {
+    const clean = Number(val.toFixed(2));
+    document.getElementById("rrHeaderVal").textContent = `1 : ${clean}`;
+    document.getElementById("tpTitle").textContent = `1:${clean} 自動止盈價`;
+    document.querySelectorAll(".rr-btn").forEach(btn => {
+      const bVal = parseFloat(btn.getAttribute("data-rr"));
+      btn.className = Math.abs(bVal - val) < 1e-6 ? "rr-btn active" : "rr-btn";
+    });
+  }
+
+  function savePrefs() {
+    PREF_IDS.forEach(id => {
+      lsSet("tw_dt_rr2_" + id, document.getElementById(id).value);
+    });
+    updateRuleLabel();
+  }
+
+  function updateRuleLabel() {
+    document.getElementById("taxTag").textContent = `當沖稅 ${parseFloat(document.getElementById("taxPct").value) || 0}%`;
+    const mode = document.getElementById("slMode").value;
+    const val = document.getElementById("slVal").value || "-";
+    document.getElementById("slValLabel").textContent = mode === "PCT" ? "預設止損幅度 (%)" : "預設止損檔數 (Tick)";
+    document.getElementById("ruleSummary").textContent = mode === "PCT" ? `預設停損: ${val}%` : `預設停損: ${val} 檔`;
+  }
+
+  function setDir(d, focus = true) {
+    dir = d;
+    lsSet("tw_dt_rr2_dir", d);
+    document.getElementById("btnLong").className = d === "LONG" ? "dir-btn long-on" : "dir-btn";
+    document.getElementById("btnShort").className = d === "SHORT" ? "dir-btn short-on" : "dir-btn";
+    calc();
+    if (focus) {
+      document.getElementById("entry").focus();
+      document.getElementById("entry").select();
+    }
+  }
+
+  function getTickSize(p) {
+    if (kind === "ETF") return p < 50 ? 0.01 : 0.05;
+    if (p < 10) return 0.01;
+    if (p < 50) return 0.05;
+    if (p < 100) return 0.1;
+    if (p < 500) return 0.5;
+    if (p < 1000) return 1.0;
+    return 5.0;
+  }
+
+  function snapTick(price, mode) {
+    const tick = getTickSize(price);
+    const inv = Math.round(1 / tick);
+    let scaled = price * inv;
+    if (mode === "CEIL") scaled = Math.ceil(scaled - 1e-9);
+    else if (mode === "FLOOR") scaled = Math.floor(scaled + 1e-9);
+    else scaled = Math.round(scaled);
+    const res = scaled / inv;
+    const dec = tick < 0.05 ? 2 : (tick < 1 ? 2 : 0);
+    return Number(res.toFixed(dec));
+  }
+
+  function stepTicks(startPrice, ticks, directionSign) {
+    let cur = snapTick(startPrice, "NEAREST");
+    const steps = Math.max(1, Math.round(ticks));
+    for (let i = 0; i < steps; i++) {
+      const probe = directionSign > 0 ? cur + 1e-9 : cur - 1e-9;
+      const t = getTickSize(Math.max(0.01, probe));
+      cur = Number((cur + directionSign * t).toFixed(4));
+      if (cur <= 0.01) { cur = 0.01; break; }
+    }
+    return cur;
+  }
+
+  function countTicks(p1, p2) {
+    let low = Math.min(p1, p2);
+    let high = Math.max(p1, p2);
+    let ticks = 0;
+    let cur = low;
+    while (cur < high - 1e-9) {
+      const t = getTickSize(cur + 1e-9);
+      cur = Number((cur + t).toFixed(4));
+      ticks++;
+      if (ticks > 5000) break;
+    }
+    return ticks;
+  }
+
+  function formatPrice(p) {
+    const tick = getTickSize(p);
+    if (tick >= 1) return p.toFixed(0);
+    if (tick >= 0.1) return p.toFixed(1);
+    return p.toFixed(2);
+  }
+
+  function calcFee(amount, feeRate) {
+    return Math.max(MIN_FEE, Math.floor(amount * feeRate));
+  }
+
+  function calc() {
+    const $ = id => document.getElementById(id);
+    const errBox = $("errBox"), warnBox = $("warnBox");
+    errBox.textContent = ""; warnBox.textContent = "";
+
+    kind = $("kind").value;
+    const unit = parseInt($("unit").value, 10) || 1000;
+    MIN_FEE = unit === 1 ? 1 : 20;
+    TAX_RATE = Math.max(0, parseFloat($("taxPct").value) || 0) / 100;
+
+    const E = parseFloat($("entry").value);
+    const rrTarget = parseFloat($("rrInput").value);
+    const slMode = $("slMode").value;
+    const slVal = parseFloat($("slVal").value);
+    const disc = parseFloat($("discount").value);
+    const maxRisk = parseFloat($("maxRisk").value) || 0;
+    const prev = parseFloat($("prevClose").value);
+
+    if (isNaN(E) || E <= 0 || isNaN(rrTarget) || rrTarget <= 0 || isNaN(slVal) || slVal <= 0 || isNaN(disc) || disc <= 0) {
+      clearOut(); return;
+    }
+
+    const feeRate = 0.001425 * (disc / 10);
+
+    let S = 0;
+    if (slMode === "PCT") {
+      if (dir === "LONG" && slVal >= 90) { errBox.textContent = "止損百分比過大"; clearOut(); return; }
+      const rawS = dir === "LONG" ? E * (1 - slVal / 100) : E * (1 + slVal / 100);
+      S = snapTick(rawS, "NEAREST");
+      if (dir === "LONG" && S >= E) S = stepTicks(E, 1, -1);
+      if (dir === "SHORT" && S <= E) S = stepTicks(E, 1, 1);
+    } else {
+      S = dir === "LONG" ? stepTicks(E, slVal, -1) : stepTicks(E, slVal, 1);
+    }
+
+    let rNetPerShare = 0, tpExact = 0, tpTick = 0, beTick = 0;
+
+    if (dir === "LONG") {
+      const cIn = E * (1 + feeRate);
+      const nSl = S * (1 - feeRate - TAX_RATE);
+      rNetPerShare = cIn - nSl;
+      tpExact = (cIn + rrTarget * rNetPerShare) / (1 - feeRate - TAX_RATE);
+      tpTick = snapTick(tpExact, "CEIL");
+      beTick = snapTick(cIn / (1 - feeRate - TAX_RATE), "CEIL");
+    } else {
+      const nIn = E * (1 - feeRate - TAX_RATE);
+      const cSl = S * (1 + feeRate);
+      rNetPerShare = cSl - nIn;
+      tpExact = (nIn - rrTarget * rNetPerShare) / (1 + feeRate);
+      if (tpExact <= 0) { errBox.textContent = "止盈價小於 0，請調小風報比或止損幅度"; clearOut(); return; }
+      tpTick = snapTick(tpExact, "FLOOR");
+      beTick = snapTick(nIn / (1 + feeRate), "FLOOR");
+    }
+    if (rNetPerShare <= 0) { errBox.textContent = "止損設定無法計算，請調整止損幅度"; clearOut(); return; }
+
+    rawTP = formatPrice(tpTick);
+    rawSL = formatPrice(S);
+
+    const slTicks = countTicks(E, S);
+    const tpTicks = countTicks(E, tpTick);
+    const slPct = (Math.abs(E - S) / E * 100).toFixed(2);
+    const tpPct = (Math.abs(tpTick - E) / E * 100).toFixed(2);
+
+    $("tpOut").textContent = rawTP;
+    $("tpSub").textContent = `需跳 ${tpTicks} 檔 (${dir === "LONG" ? "+" : "-"}${tpPct}%)`;
+    $("slOut").textContent = rawSL;
+    $("slSub").textContent = `停損 ${slTicks} 檔 (${dir === "LONG" ? "-" : "+"}${slPct}%)`;
+    $("beOut").textContent = formatPrice(beTick);
+
+    const warns = [];
+    if (prev > 0) {
+      const outOfLimit = p => Math.abs(p - prev) / prev > 0.1 + 1e-9;
+      if (outOfLimit(tpTick)) warns.push("止盈價超出漲跌停 (昨收±10%)，不可能成交");
+      if (outOfLimit(S)) warns.push("止損價超出漲跌停 (昨收±10%)");
+    }
+
+    let planQty = null;
+    if (maxRisk > 0) {
+      let n = Math.floor(maxRisk / rNetPerShare / unit);
+      let over = false;
+      if (n < 1) { n = 1; over = true; }
+      const shares = n * unit;
+      planQty = { n, shares };
+      const entryAmt = E * shares;
+      const slAmt = S * shares;
+      const tpAmt = tpTick * shares;
+
+      let realLoss = 0;
+      let realGain = 0;
+
+      if (dir === "LONG") {
+        const feeBuy = calcFee(entryAmt, feeRate);
+        const feeSl = calcFee(slAmt, feeRate);
+        const taxSl = Math.floor(slAmt * TAX_RATE);
+        realLoss = (entryAmt + feeBuy) - (slAmt - feeSl - taxSl);
+
+        const feeTp = calcFee(tpAmt, feeRate);
+        const taxTp = Math.floor(tpAmt * TAX_RATE);
+        realGain = (tpAmt - feeTp - taxTp) - (entryAmt + feeBuy);
+      } else {
+        const feeSell = calcFee(entryAmt, feeRate);
+        const taxSell = Math.floor(entryAmt * TAX_RATE);
+        const feeSl = calcFee(slAmt, feeRate);
+        realLoss = (slAmt + feeSl) - (entryAmt - feeSell - taxSell);
+
+        const feeTp = calcFee(tpAmt, feeRate);
+        realGain = (entryAmt - feeSell - taxSell) - (tpAmt + feeTp);
+      }
+
+      if (over) warns.push(`最小單位 (${unit === 1 ? "1 股" : "1 張"}) 的虧損已超過上限，建議縮小止損或調高上限`);
+      else if (realLoss > maxRisk + 0.5) warns.push("含最低手續費後，實虧略高於上限，可減 1 單位");
+
+      const lots = Math.floor(shares / 1000);
+      const odd = shares % 1000;
+      const lotText = lots > 0 ? `${lots} 張${odd > 0 ? " " + odd + " 股" : ""}` : `${odd} 股`;
+
+      $("qtyOut").textContent = `${shares.toLocaleString()} 股 (${lotText})`;
+      $("realLossOut").textContent = `-${Math.round(realLoss).toLocaleString()} 元`;
+      $("realGainOut").textContent = `+${Math.round(realGain).toLocaleString()} 元`;
+      $("rrOut").textContent = realLoss > 0 ? `1 : ${(realGain / realLoss).toFixed(2)}` : "-";
+    } else {
+      ["qtyOut", "realLossOut", "realGainOut", "rrOut"].forEach(id => $(id).textContent = "-");
+    }
+    warnBox.textContent = warns.join("；");
+
+    // 市價選不到時的備案：止損往不利方向多留 2 檔，並限制在漲跌停內
+    let fb = stepTicks(S, 2, dir === "LONG" ? -1 : 1);
+    if (prev > 0) {
+      fb = dir === "LONG" ? Math.max(fb, snapTick(prev * 0.9, "CEIL")) : Math.min(fb, snapTick(prev * 1.1, "FLOOR"));
+    }
+    let enf = stepTicks(E, 2, dir === "LONG" ? 1 : -1);
+    if (prev > 0) {
+      enf = dir === "LONG" ? Math.min(enf, snapTick(prev * 1.1, "FLOOR")) : Math.max(enf, snapTick(prev * 0.9, "CEIL"));
+    }
+    renderPlan({ tp: rawTP, sl: rawSL, fb: formatPrice(fb), en: formatPrice(E), enf: formatPrice(enf), qty: planQty, unit });
+  }
+
+  function renderPlan(p) {
+    const el = document.getElementById("planBody");
+    if (!p) { el.innerHTML = '<div class="box-sub">輸入進場價後顯示設定值</div>'; return; }
+    const L = dir === "LONG";
+    const side = L ? "賣出" : "買進";
+    const qtyTxt = !p.qty ? "依實際成交張數" : (p.unit === 1000 ? `${p.qty.n} 單位 (${p.qty.n} 張)` : `${p.qty.shares} 股`);
+    const cp = (v) => `<span class="cp" onclick="copyRaw('${v}')">${v}</span>`;
+    el.innerHTML = `
+      <div class="plan-sum">持倉方向：${L ? "做多" : "做空"}　監控時間：今天 9:00～13:30</div>
+      <div class="pgroup" style="color:var(--accent)">進場單（選用：想用觸價自動進場才設）</div>
+      <div class="prow"><span>條件</span><span>成交價 ${L ? "≥" : "≤"} ${cp(p.en)}</span></div>
+      <div class="prow"><span>動作</span><span>觸發下單</span></div>
+      <div class="prow"><span>買賣 / 單位</span><span>${L ? "買進" : "賣出"}　${qtyTxt}</span></div>
+      <div class="prow"><span>價格</span><span>限價 ${cp(p.en)}（要確保成交：${cp(p.enf)}）</span></div>
+      <div class="box-sub" style="margin-top:6px">出場單建議等進場成交後再設，每個動作都要開「買賣現沖」。</div>
+      <div class="pgroup tp">停利</div>
+      <div class="prow"><span>條件</span><span>成交價 ${L ? "≥" : "≤"} ${cp(p.tp)}</span></div>
+      <div class="prow"><span>動作</span><span>觸發下單</span></div>
+      <div class="prow"><span>買賣 / 單位</span><span>${side}　${qtyTxt}</span></div>
+      <div class="prow"><span>價格</span><span>限價 ${cp(p.tp)}</span></div>
+      <div class="pgroup sl">停損</div>
+      <div class="prow"><span>條件</span><span>成交價 ${L ? "≤" : "≥"} ${cp(p.sl)}</span></div>
+      <div class="prow"><span>動作</span><span>觸發下單</span></div>
+      <div class="prow"><span>買賣 / 單位</span><span>${side}　${qtyTxt}</span></div>
+      <div class="prow"><span>價格</span><span>市價（若只能限價：${cp(p.fb)}）</span></div>
+      <div class="check">
+        ☐ 兩個動作都選「觸發下單」，不是「觸發通知」<br>
+        ☐ 下單頁商品旁「買賣現沖」已開<br>
+        ☐ 先用 1 張測試：一邊成交後，另一邊會不會自動取消<br>
+        ☐ 13:20 前檢查部位，沒出場就手動處理
+      </div>`;
+  }
+
+  function copyRaw(val) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = val;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    const t = document.getElementById("toast");
+    t.textContent = `已複製：${val}`;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1500);
+  }
+
+  function clearOut() {
+    rawTP = ""; rawSL = "";
+    document.getElementById("warnBox").textContent = "";
+    renderPlan(null);
+    document.getElementById("tpOut").textContent = "-";
+    document.getElementById("tpSub").textContent = "需跳 - 檔";
+    document.getElementById("slOut").textContent = "-";
+    document.getElementById("slSub").textContent = "停損 - 檔";
+    ["qtyOut", "realLossOut", "realGainOut", "rrOut", "beOut"].forEach(id => document.getElementById(id).textContent = "-");
+  }
+
+  function copyText(type) {
+    const val = type === "tp" ? rawTP : rawSL;
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = val;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    const t = document.getElementById("toast");
+    t.textContent = `已複製${type === "tp" ? "止盈價" : "止損價"}：${val}`;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 1500);
+  }
+
+  function calcToWatch() {
+    const g = id => document.getElementById(id);
+    const code = normCode(g("cwCode").value), name = g("cwName").value.trim();
+    const entry = parseFloat(g("entry").value), sl = parseFloat(rawSL), tp = parseFloat(rawTP), msg = g("cwMsg");
+    if (!code || !(entry > 0) || !(sl > 0) || !(tp > 0)) { msg.textContent = "請先輸入代號與進場價"; return; }
+    learn(code, name);
+    S.watch.unshift({ id: Date.now(), code, name: name || nameOf(code), dir: dir === "LONG" ? "L" : "S", entry, sl, tp, note: "風報比 1:" + g("rrInput").value });
+    save(); renderWatch();
+    msg.textContent = "已加入觀察名單";
+  }
+  function toCalc(id) {
+    const w = S.watch.find(x => x.id === id); if (!w) return;
+    showTab("calc");
+    setDir(w.dir === "L" ? "LONG" : "SHORT", false);
+    document.getElementById("entry").value = w.entry;
+    document.getElementById("cwCode").value = w.code;
+    document.getElementById("cwName").value = w.name || "";
+    calc();
+  }
+</script>
+</body>
+</html>
